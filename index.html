@@ -1,0 +1,2882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>역사의 도전자 · 탑 등반 &amp; 비상 역사 200제</title>
+  <style>
+    :root {
+      --bg: #121520;
+      --panel: #1e2436;
+      --panel-2: #283047;
+      --line: #586894;
+      --text: #f3f6ff;
+      --muted: #aab8dc;
+      --hp: #4ade80;
+      --warn: #facc15;
+      --danger: #f87171;
+    }
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #1d243b 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--panel);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .title { font-size: 18px; font-weight: 900; }
+    .badge {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* 1. 첫 시작 화면 */
+    .title-landing {
+      position: relative;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 50% 26%, rgba(250, 204, 21, 0.25) 0%, rgba(56, 189, 248, 0.14) 38%, transparent 70%),
+        linear-gradient(165deg, #1a2446 0%, #111627 54%, #24173c 100%);
+      border: 2px solid #fbbf24;
+      border-radius: 18px;
+      padding: 28px 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 0 28px rgba(251, 191, 36, 0.14);
+      overflow: hidden;
+    }
+    .orbit-container {
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      --orbit-angle: 0deg;
+    }
+    .orbit-item {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 52px;
+      height: 52px;
+      margin: -26px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid #fde047;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.45);
+      transform: rotate(calc(var(--base-deg) + var(--orbit-angle))) translate(122px) rotate(calc(-1 * (var(--base-deg) + var(--orbit-angle))));
+    }
+    .orbit-item canvas {
+      width: 52px;
+      height: 52px;
+      image-rendering: pixelated;
+    }
+    .title-emblem {
+      position: relative;
+      z-index: 2;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fde68a;
+      background: rgba(120, 53, 15, 0.65);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .challenger-title {
+      position: relative;
+      z-index: 2;
+      font-size: 36px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 48%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 14px rgba(245, 158, 11, 0.45));
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+    .title-sub-tag {
+      position: relative;
+      z-index: 2;
+      font-size: 12px;
+      color: #e2e8f0;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 36px;
+    }
+    .touch-start-btn {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(90deg, rgba(37, 99, 235, 0.95), rgba(124, 58, 237, 0.95));
+      border: 2px solid #fde047;
+      color: #ffffff;
+      padding: 13px 28px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+      animation: pulseTouch 1.45s infinite;
+    }
+    @keyframes pulseTouch {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.78; transform: scale(0.97); }
+    }
+
+    /* 2. 게임 선택 화면 */
+    .mode-select-card {
+      background: linear-gradient(160deg, #212a44 0%, #171d2e 100%);
+      border: 2px solid #7dd3fc;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .mode-select-box {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 10px 4px;
+    }
+    .tower-select-btn {
+      width: 100%;
+      padding: 18px 14px;
+      font-size: 17px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%);
+      border: 2px solid #93c5fd;
+      border-radius: 14px;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.42);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .tower-select-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.55);
+    }
+    .tower-btn-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #dbeafe;
+      margin-top: 4px;
+    }
+    .quiz-recommend-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+    .tiny-rec-badge {
+      font-size: 11px;
+      font-weight: 900;
+      color: #1e1b4b;
+      background: linear-gradient(90deg, #fde047, #fbbf24);
+      border: 1px solid #fef08a;
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      box-shadow: 0 3px 10px rgba(250, 204, 21, 0.35);
+    }
+    .quiz-select-btn {
+      width: 100%;
+      padding: 18px 14px;
+      font-size: 17px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #059669 0%, #0d9488 60%, #0f766e 100%);
+      border: 2px solid #6ee7b7;
+      border-radius: 14px;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.38);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .quiz-select-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(16, 185, 129, 0.55);
+    }
+    .quiz-btn-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #d1fae5;
+      margin-top: 4px;
+    }
+
+    .merit-pill {
+      display: inline-block;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1px solid #facc15;
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .bst-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 10px;
+      margin-top: 6px;
+    }
+    .bst-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+    .bst-label { width: 26px; font-weight: 800; color: #93c5fd; }
+    .bst-track {
+      flex: 1;
+      height: 6px;
+      background: #0d121d;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bst-fill { height: 100%; border-radius: 999px; }
+
+    .starter-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 8px 6px;
+      background: #1c2336;
+      border: 2px solid #475882;
+      border-radius: 10px;
+    }
+    .starter-btn.selected {
+      border-color: var(--warn);
+      background: #283354;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.28);
+    }
+    .starter-role { font-size: 10px; color: #93c5fd; font-weight: 700; }
+    .starter-card-box {
+      margin-top: 8px;
+      background: #141927;
+      border: 1px solid #465785;
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .arena {
+      position: relative;
+      background: linear-gradient(180deg, #1b2438 0%, #2a354d 68%, #3b332c 68%, #2b241f 100%);
+      border: 2px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow: hidden;
+      transition: background 0.35s ease;
+    }
+    .arena.bg-era-0 { background: linear-gradient(180deg, #3b2618 0%, #6b4423 68%, #594a34 68%, #3a2e1e 100%); }
+    .arena.bg-era-1 { background: linear-gradient(180deg, #1c2536 0%, #334155 68%, #475569 68%, #1e293b 100%); }
+    .arena.bg-era-2 { background: linear-gradient(180deg, #1e293b 0%, #2b4c7e 68%, #5c4033 68%, #3b2820 100%); }
+    .arena.bg-era-3 { background: linear-gradient(180deg, #0f172a 0%, #164e63 68%, #1e293b 68%, #090d16 100%); }
+    .arena.bg-era-4 { background: linear-gradient(180deg, #311042 0%, #581c87 68%, #3b0764 68%, #1e0536 100%); }
+
+    .arena.fall-anim .fighter,
+    .arena.fall-anim canvas.hd {
+      animation: towerFall 1.35s cubic-bezier(0.55, 0.05, 0.85, 0.45) forwards;
+    }
+    @keyframes towerFall {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      45% { transform: translateY(35px) rotate(-14deg) scale(0.95); opacity: 0.95; }
+      100% { transform: translateY(230px) rotate(28deg) scale(0.75); opacity: 0; }
+    }
+    @keyframes idleBob {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-2.5px) scaleY(1.02); }
+    }
+    @keyframes lungeRight {
+      0% { transform: translateX(0); }
+      45% { transform: translateX(14px) scale(1.06); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes lungeLeft {
+      0% { transform: translateX(0); }
+      45% { transform: translateX(-14px) scale(1.06); }
+      100% { transform: translateX(0); }
+    }
+    @keyframes centerPop {
+      0% { transform: translate(-50%, -50%) scale(0.45) rotate(-4deg); opacity: 0; }
+      45% { transform: translate(-50%, -50%) scale(1.12) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-50%, -56%) scale(1.0) rotate(0deg); opacity: 0; }
+    }
+
+    .boss-entrance-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      background: rgba(15, 23, 42, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .boss-entrance-overlay.show {
+      opacity: 1;
+      animation: screenShake 0.6s ease;
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 4px); }
+      40% { transform: translate(6px, -4px); }
+      60% { transform: translate(-4px, -2px); }
+      80% { transform: translate(4px, 2px); }
+    }
+
+    .skill-callout {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 7;
+      pointer-events: none;
+      text-align: center;
+      background: rgba(10, 15, 29, 0.92);
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 10px 18px;
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.65);
+      opacity: 0;
+      max-width: 90%;
+    }
+    .skill-callout.pop { animation: centerPop 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) forwards; }
+    .skill-callout .main-txt {
+      font-size: 20px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(56, 189, 248, 0.9);
+      white-space: nowrap;
+    }
+    .skill-callout .sub-txt { font-size: 12px; font-weight: 800; color: #fde047; margin-top: 2px; }
+    .lose-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 9;
+      background: rgba(10, 12, 20, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .lose-overlay.show { opacity: 1; }
+    .lose-text {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      color: #f87171;
+      text-shadow: 0 0 24px rgba(248, 113, 113, 0.85), 0 6px 0 #7f1d1d;
+    }
+    .quote-banner, .ach-banner {
+      position: absolute;
+      left: 50%;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .quote-banner {
+      top: 50%;
+      transform: translate(-50%, -50%) scale(0.95);
+      background: rgba(15, 23, 42, 0.95);
+      border: 2px solid var(--warn);
+      border-radius: 10px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--warn);
+      max-width: 88%;
+    }
+    .quote-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .ach-banner {
+      top: 10px;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(30, 27, 75, 0.96);
+      border: 2px solid #fde047;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #fef08a;
+      white-space: nowrap;
+    }
+    .ach-banner.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .fighter {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(16, 20, 32, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+      padding: 8px;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .fighter.hit { transform: translateX(4px); filter: brightness(1.45); }
+    canvas.hd {
+      width: 78px;
+      height: 78px;
+      background: #181d2b;
+      border: 2px solid #93b0eb;
+      border-radius: 10px;
+      flex-shrink: 0;
+      image-rendering: pixelated;
+      animation: idleBob 1.7s ease-in-out infinite;
+    }
+    #enemyCanvas.hd { animation-delay: 0.45s; }
+    canvas.hd.attack-right { animation: lungeRight 0.26s ease; }
+    canvas.hd.attack-left { animation: lungeLeft 0.26s ease; }
+    .info { flex: 1; min-width: 0; }
+    .fname { font-weight: 800; font-size: 14px; }
+    .fmeta { font-size: 11px; color: var(--muted); margin: 2px 0; }
+    .hp-bar {
+      width: 100%;
+      height: 11px;
+      background: #0d1018;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #475569;
+    }
+    .hp-fill { height: 100%; width: 100%; background: var(--hp); transition: width 0.2s ease; }
+    .log {
+      height: 82px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      background: #10141f;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px;
+      color: #dbeafe;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 2px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-start {
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-color: #fde047;
+      font-size: 15px;
+      padding: 12px;
+      width: 100%;
+      box-shadow: 0 4px 16px rgba(37, 99, 235, 0.45);
+    }
+    .btn-scout { background: #7c3aed; border-color: #c4b5fd; }
+    .btn-swap { background: #0f766e; border-color: #5eead4; }
+    .btn-sub { background: #1e293b; border-color: #64748b; font-size: 11px; padding: 6px 8px; }
+    .btn-chart { background: #334155; border-color: #93c5fd; font-size: 11px; padding: 4px 8px; }
+    .roster-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      min-width: 114px;
+    }
+    .chip.active { border-color: var(--warn); color: var(--warn); }
+    .chip.fainted { opacity: 0.42; border-color: #ef4444; }
+    .mini-hp { width: 100%; height: 5px; background: #0d1018; border-radius: 999px; overflow: hidden; margin-top: 3px; }
+    .mini-hp-fill { height: 100%; background: var(--hp); transition: width 0.2s ease; }
+    .super-eff { margin-top: 3px; font-size: 10px; color: #facc15; font-weight: 800; }
+    .dex-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }
+    .dex-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #141926;
+      border: 1px solid #3b4768;
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 11px;
+    }
+    .chart-box {
+      margin-top: 8px;
+      background: #111624;
+      border: 1px solid #4c5d88;
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .quiz-stage {
+      position: relative;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 12px;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 251, 235, 0.96) 0%, rgba(224, 242, 254, 0.97) 52%, rgba(254, 243, 199, 0.96) 100%);
+      color: #0f172a;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    .quiz-top-ribbon {
+      display: inline-block;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+    .quiz-question-box {
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #3b82f6;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: 900;
+      line-height: 1.45;
+      color: #0f172a;
+      margin: 8px 0;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .quiz-opt-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px solid #60a5fa;
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .quiz-opt-btn:hover { background: #eff6ff; }
+    .quiz-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .no-time-flash {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 12;
+      background: rgba(127, 29, 29, 0.96);
+      border: 2px solid #fde047;
+      color: #fef08a;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    .no-time-flash.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 10, 18, 0.86);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 2px solid var(--warn);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+    .ending-card {
+      background: radial-gradient(circle at top, #3b1c6e 0%, #171b2e 55%, #0d101b 100%);
+      border: 2px solid #facc15;
+      text-align: center;
+    }
+    .ending-crown { font-size: 38px; margin-bottom: 6px; animation: idleBob 1.8s ease-in-out infinite; }
+    .ending-title {
+      font-size: 22px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #fde047, #f472b6, #67e8f9, #fde047);
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 8px;
+    }
+    .phil-quote {
+      background: rgba(15, 23, 42, 0.72);
+      border-left: 3px solid #facc15;
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #f8fafc;
+      text-align: left;
+    }
+    .chest-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      padding: 10px 6px;
+      min-height: 118px;
+      background: #252e47;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="card row">
+    <div>
+      <div class="title">역사의 도전자</div>
+      <div class="fmeta" id="statusSub">화면을 터치해 시작하세요</div>
+    </div>
+    <div class="row" style="gap:4px;">
+      <button class="btn-sub" id="dexToggleBtn">도감</button>
+      <div class="badge" id="floorBadge">FLOOR 0 / 50</div>
+    </div>
+  </div>
+
+  <!-- 영웅 도감 -->
+  <div id="dexPanel" class="card hidden">
+    <div class="row">
+      <span class="fname" style="font-size:13px;">역사 영웅 도감 (<span id="dexTotalCount">0</span>명)</span>
+      <button class="btn-sub" id="closeDexBtn">닫기</button>
+    </div>
+    <div class="fmeta">시대 상성: 고대→중세→근대→현대→고대 (2배 / 0.35배) · 직업 상성: 반역가→리더→조력자, 철학자↔무인, 공학자→과학자(전직업 2배)</div>
+    <div class="dex-grid" id="dexList"></div>
+  </div>
+
+  <!-- 1번째 화면: 실제 캐릭터 원주운동 시작 화면 -->
+  <div id="titleScreen" class="title-landing">
+    <div class="orbit-container" id="orbitCharsContainer" aria-hidden="true"></div>
+    <div class="title-emblem">50층 역사 탑 · 비상 역사 200제</div>
+    <div class="challenger-title">역사의 도전자</div>
+    <div class="title-sub-tag">영웅들과 함께 오르는 탑 · 4초 순발력 비상 역사 승부</div>
+    <button class="touch-start-btn" id="touchToStartBtn">touch to start</button>
+  </div>
+
+  <!-- 2번째 화면: 게임 선택 화면 -->
+  <div id="modeSelectScreen" class="mode-select-card hidden">
+    <div class="row" style="margin-bottom:8px;">
+      <span class="fname" style="font-size:15px;color:#fde68a;">⚡ 도전할 모드를 고르세요</span>
+      <button class="btn-sub" id="backToTitleBtn">처음 화면</button>
+    </div>
+    <div class="mode-select-box">
+      <button class="tower-select-btn" id="selectTowerBtn">
+        🏰 탑 등반
+        <span class="tower-btn-sub">캐릭터별 종족값 &amp; 고유 메리트로 50층 정복</span>
+      </button>
+      <div class="quiz-recommend-wrap">
+        <span class="tiny-rec-badge">번외이지만 추천!</span>
+        <button class="quiz-select-btn" id="selectQuizBtn">
+          🧠 비상 역사 퀴즈 (200제)
+          <span class="quiz-btn-sub">4초 순발력 승부 · 비상 역사 교과서 전범위</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탑 등반 영웅 선택 화면 -->
+  <div id="startScreen" class="card hidden">
+    <div class="row" style="margin-bottom:6px;">
+      <span class="fname">탑 등반 · 스타팅 영웅 선택</span>
+      <span class="badge" id="starterBadge">추천 스타팅</span>
+    </div>
+    <div class="grid-3" id="starterChoices"></div>
+    <div class="starter-card-box" id="starterDesc">세종, 옥타비아누스, 뉴턴 중 한 명을 선택하세요.</div>
+
+    <button class="btn-start" id="startBtn" style="margin-top:10px;">start</button>
+    <button class="btn-sub" id="backFromStarterBtn" style="width:100%;margin-top:6px;">게임 선택으로 돌아가기</button>
+  </div>
+
+  <!-- 역사 퀴즈 화면 -->
+  <div id="quizScreen" class="hidden">
+    <div class="quiz-stage" id="quizStage">
+      <div class="no-time-flash" id="noTimeFlash">저시간없어요?</div>
+      <div class="row">
+        <span class="quiz-top-ribbon">📘 비상 역사 200제 퀴즈</span>
+        <span class="badge" id="quizTimerBadge" style="background:#0f172a;color:#fde047;">남은 시간: 4.0초</span>
+      </div>
+      <div class="row" style="margin-top:6px;">
+        <span class="badge" id="quizHeartsBadge" style="background:#0f172a;color:#fda4af;">❤️❤️❤️</span>
+        <span class="badge" id="quizScoreBadge" style="background:#0f172a;color:#86efac;">맞춘 문제: 0개</span>
+        <span class="badge" id="quizTopicBadge" style="background:#0f172a;color:#93c5fd;">1. 문명의 기원</span>
+      </div>
+      <div class="quiz-question-box" id="quizQuestionText">문제를 불러오는 중...</div>
+      <div class="quiz-options" id="quizOptionsBox"></div>
+      <div class="quiz-footer-row">
+        <div class="fmeta" id="quizStatusText" style="color:#1e293b;font-weight:700;margin:0;">4초 안에 1~4번 중 정답을 고르세요!</div>
+        <button class="btn-sub" id="quizQuitToMenuBtn" style="background:#1e293b;color:#f8fafc;flex-shrink:0;">그만두기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 탑 등반 전투 화면 -->
+  <div id="gameScreen" class="hidden">
+    <div class="arena bg-era-0" id="arenaBox">
+      <div class="boss-entrance-overlay" id="bossEntranceOverlay">
+        <div style="font-size:36px;margin-bottom:8px;" id="bossEntIcon">👑</div>
+        <div style="font-size:22px;font-weight:900;color:#fde047;margin-bottom:4px;" id="bossEntName">보스 이름</div>
+        <div style="font-size:14px;color:#e2e8f0;font-style:italic;margin-bottom:14px;" id="bossEntQuote">“명언”</div>
+        <div style="font-size:11px;color:#93c5fd;font-weight:800;">강력한 보스가 전장에 강림했습니다!</div>
+      </div>
+
+      <div class="ach-banner" id="achBanner"></div>
+      <div class="quote-banner" id="quoteBanner"></div>
+      <div class="skill-callout" id="skillCallout">
+        <div class="main-txt" id="calloutMain"></div>
+        <div class="sub-txt" id="calloutSub"></div>
+      </div>
+      <div class="lose-overlay" id="loseOverlay"><div class="lose-text">LOSE</div></div>
+
+      <div class="fighter" id="enemyBox">
+        <canvas id="enemyCanvas" class="hd" width="120" height="120"></canvas>
+        <div class="info">
+          <div class="row">
+            <span class="fname" id="enemyName">적</span>
+            <span class="badge" id="enemyLv">Lv.1</span>
+          </div>
+          <div class="fmeta" id="enemyMeta">시대 · 직업 · SPD</div>
+          <div id="enemyMeritLine" style="margin:3px 0;"></div>
+          <div class="hp-bar"><div class="hp-fill" id="enemyHpBar"></div></div>
+          <div class="fmeta" id="enemyHpText">HP 0/0</div>
+          <div class="bst-grid" id="enemyBstGrid"></div>
+        </div>
+      </div>
+
+      <div class="fighter" id="playerBox">
+        <canvas id="playerCanvas" class="hd" width="120" height="120"></canvas>
+        <div class="info">
+          <div class="row">
+            <span class="fname" id="playerName">아군</span>
+            <span class="badge" id="playerLv">Lv.1</span>
+          </div>
+          <div class="fmeta" id="playerMeta">시대 · 직업 · SPD</div>
+          <div id="playerMeritLine" style="margin:3px 0;"></div>
+          <div class="hp-bar"><div class="hp-fill" id="playerHpBar"></div></div>
+          <div class="fmeta" id="playerHpText">HP 0/0</div>
+          <div class="bst-grid" id="playerBstGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px;">
+      <div class="log" id="battleLog"></div>
+      <div class="row" style="margin:8px 0 6px;">
+        <span class="fname" style="font-size:12px;">공격 기술 선택</span>
+        <div class="row" style="gap:4px;">
+          <span class="badge" id="streakBadge">연승 0</span>
+          <button class="btn-chart" id="chartBtn">상성표</button>
+        </div>
+      </div>
+      <div class="chart-box hidden" id="chartBox">
+        <div style="font-weight:800;color:#93c5fd;margin-bottom:4px;">[시대 상성 - 2배 피해 / 불리 0.35배]</div>
+        <div>고대 → 중세 → 근대 → 현대 → 고대</div>
+        <div style="font-weight:800;color:#facc15;margin:6px 0 4px;">[직업 상성 - 2배 피해 / 불리 0.35배]</div>
+        <div>반역가 → 리더 → 조력자 / 철학자 ↔ 무인 / 공학자 → 과학자</div>
+        <div>과학자는 모든 직업에게 2배 피해!</div>
+      </div>
+      <div class="grid-3" id="skillButtons"></div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn-scout" id="scoutBtn">스카웃 (25%)</button>
+        <button class="btn-swap" id="swapBtn">동료 교체 (1턴)</button>
+      </div>
+      <div style="margin-top:8px;">
+        <button class="btn-sub hidden" style="width:100%;" id="restartBtn">처음부터 다시 하기</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:8px;">
+      <div class="row">
+        <span class="fname" style="font-size:12px;">보유 동료 (<span id="rosterCount">0</span>명)</span>
+        <span class="badge" id="achBadge">업적 0 / 25</span>
+      </div>
+      <div class="roster-list" id="rosterChips"></div>
+    </div>
+
+    <div class="card" style="margin-top:8px;">
+      <div class="row">
+        <span class="fname" style="font-size:12px;">획득 유물 (<span id="relicCount">0</span> / 20)</span>
+        <span class="badge" id="relicBonusBadge">버프 없음</span>
+      </div>
+      <div class="roster-list" id="relicChips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 모달들 -->
+<div id="rulesModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="title" style="font-size:16px;color:var(--warn);margin-bottom:8px;">📜 탑 등반 게임 설명</div>
+    <div style="font-size:12px;line-height:1.65;color:#e2e8f0;">
+      <div style="margin-bottom:6px;">• <b>목표:</b> 1층부터 50층 꼭대기까지 올라가며 역사 속 영웅과 보스들을 물리치는 게임입니다.</div>
+      <div style="margin-bottom:6px;">• <b>캐릭터 개성:</b> 영웅마다 <b>종족값</b>과 <b>고유 메리트</b>(2연타, 흡혈, 방어관통, 철벽수호, 상태이상 부여 등)가 작동합니다.</div>
+      <div style="margin-bottom:6px;">• <b>보물상자:</b> 짝수 층(2층마다)에서 <b>동의보감</b>(회복), <b>성경</b>(부활), <b>유물</b> 중 하나를 고를 수 있습니다.</div>
+      <div>• <b>스카웃 &amp; 교체:</b> 25% 확률로 적 동료를 영입(최대 6명)하거나, 1턴을 써서 대기 중인 동료로 교체할 수 있습니다.</div>
+    </div>
+    <button class="btn-start" id="confirmRulesBtn" style="margin-top:12px;">start</button>
+  </div>
+</div>
+
+<div id="kimBusikModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="border-color:#c084fc;">
+    <div class="row" style="margin-bottom:8px;">
+      <div class="title" style="font-size:16px;color:#e9d5ff;">📘 비상 역사 200제 퀴즈</div>
+      <span class="badge">제한 4초 · 보기 셔플</span>
+    </div>
+    <div style="font-size:12px;line-height:1.6;color:#f1f5f9;margin-bottom:10px;">
+      <div>• <b>비상 중학교 역사</b> 단원 흐름에 맞춘 <b>200문제</b>가 무작위로 출제됩니다!</div>
+      <div>• 제한 시간 4초 안에 정답을 골라보세요.</div>
+    </div>
+    <button class="btn-start" id="startSideQuizBtn" style="background:linear-gradient(90deg,#7c3aed,#9333ea);">퀴즈 시작하기</button>
+    <button class="btn-sub" id="cancelSideQuizBtn" style="width:100%;margin-top:6px;">돌아가기</button>
+  </div>
+</div>
+
+<div id="quizOverModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="border-color:#f87171;text-align:center;">
+    <div class="title" id="quizModalHeading" style="font-size:20px;color:#fca5a5;margin-bottom:6px;">자뒤로나갑시다</div>
+    <div class="fmeta" id="quizOverSummary" style="font-size:12px;color:#e2e8f0;margin-bottom:14px;"></div>
+    <button class="btn-start" id="quizBackToStartBtn">시작화면으로 돌아가기</button>
+  </div>
+</div>
+
+<div id="chestModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="title" style="font-size:16px;color:var(--warn);margin-bottom:4px;">🎁 보물상자 선택 (<span id="chestFloorText"></span>층)</div>
+    <div class="fmeta" style="margin-bottom:10px;">상자 3개 중 1개를 선택하세요. (유물 최대 20개 / 현재 <span id="chestRelicCount">0</span>개)</div>
+    <div class="grid-3" id="chestChoices"></div>
+  </div>
+</div>
+
+<div id="reviveModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div class="title" style="font-size:15px;color:#67e8f9;margin-bottom:6px;">✝️ 성경: 부활시킬 동료 선택</div>
+    <div class="fmeta" style="margin-bottom:10px;">체력이 100% 회복된 상태로 전장에 복귀합니다.</div>
+    <div id="reviveChoices" style="display:flex;flex-direction:column;gap:6px;"></div>
+  </div>
+</div>
+
+<div id="endingModal" class="modal-backdrop hidden">
+  <div class="modal-card ending-card">
+    <div class="ending-crown">🏆✨👑✨🏆</div>
+    <div class="ending-title">탑 등반 50층 완전 정복! 진심으로 축하합니다!</div>
+    <div class="fmeta" style="text-align:center;color:#fde68a;margin-bottom:10px;" id="endingSummary"></div>
+    <div class="phil-quote">“수많은 시련과 역경을 이겨내고 역사 속 위대한 영웅들과 함께 50층 탑의 정점에 오른 당신! 지혜와 용기가 만든 위대한 승리입니다.”</div>
+    <div class="phil-quote">“역사는 스스로 도전하고 개척하는 자의 편입니다. 오늘 당신이 보여준 불굴의 의지는 또 하나의 거대한 역사로 기록될 것입니다.”</div>
+    <button class="btn-start" id="endingHomeBtn" style="margin-top:12px;">메인 화면으로 돌아가기</button>
+  </div>
+</div>
+
+<script>
+const STATUS_LIST = ["독", "화상", "감전", "혼란", "잠", "동상"];
+const STATUS_META = {
+  독: { icon: "☠️", label: "독" },
+  화상: { icon: "🔥", label: "화상" },
+  감전: { icon: "⚡", label: "감전" },
+  혼란: { icon: "💫", label: "혼란" },
+  잠: { icon: "💤", label: "잠" },
+  동상: { icon: "❄️", label: "동상" }
+};
+
+const RAW_CHARACTERS = [
+  ["세종", "근대", "리더", 1.14, 1.15, 1.20, 0.98, ["훈민정음 창제", "집현전 연구", "백성을 위한 활시위"], "guard", "joseon_king", "잠"],
+  ["옥타비아누스", "고대", "리더", 1.15, 1.13, 1.18, 1.03, ["제국 선포", "로마 군단 정비", "팍스 로마나"], "guard", "roman_toga", "동상"],
+  ["뉴턴", "근대", "과학자", 1.25, 0.98, 1.00, 1.05, ["만유인력 낙하", "프린키피아 계산", "빛의 프리즘"], "pierce", "periwig_scholar", "감전"],
+  ["소크라테스", "고대", "철학자", 1.08, 1.15, 1.10, 0.99, ["문답법 반격", "아고라 토론", "무지의 자각"], "counter", "greek_sage", "혼란"],
+  ["아리스토텔레스", "고대", "철학자", 1.09, 1.13, 1.10, 0.98, ["논리학 삼단", "리케이온 강의", "중용의 일격"], "burst", "greek_sage", "혼란"],
+  ["공자", "고대", "철학자", 1.04, 1.16, 1.14, 0.96, ["예의 바른 일격", "논어 지혜", "인(仁)의 방패"], "guard", "goryeo_scholar", "잠"],
+  ["플라톤", "고대", "철학자", 1.08, 1.12, 1.08, 1.01, ["이데아 광선", "아카데미아 진형", "동굴의 그림자"], "pierce", "greek_sage", "혼란"],
+  ["아르키메데스", "고대", "공학자", 1.17, 1.09, 1.06, 1.01, ["지레의 원리", "투석기 포격", "유레카 폭발"], "recoil", "greek_sage", "화상"],
+  ["레오니다스", "고대", "무인", 1.21, 1.04, 1.22, 1.05, ["테르모필레 창격", "스파르타 방진", "최후의 함성"], "desperate", "armor_knight", "화상"],
+  ["알렉산드로스", "고대", "리더", 1.23, 1.02, 1.08, 1.18, ["마케도니아 돌격", "동방 원정", "고르디우스의 매듭"], "haste", "armor_knight", "감전"],
+  ["한니발", "고대", "무인", 1.19, 1.05, 1.08, 1.13, ["알프스 돌파", "포위 기습", "전쟁 코끼리"], "multi", "armor_knight", "동상"],
+  ["클레오파트라", "고대", "리더", 1.08, 1.11, 1.06, 1.16, ["나일의 지략", "왕실 외교술", "여왕의 위엄"], "drain", "roman_toga", "독"],
+  ["진시황", "고대", "리더", 1.21, 1.09, 1.20, 0.98, ["천하 통일령", "만리장성 축조", "불로초의 집념"], "drain", "joseon_king", "독"],
+  ["주몽", "고대", "무인", 1.19, 1.00, 1.06, 1.16, ["신궁의 화살", "졸본 건국", "천마의 기상"], "haste", "steppe_khan", "감전"],
+  ["히포크라테스", "고대", "과학자", 1.00, 1.17, 1.18, 1.03, ["임상 관찰", "의학 서약", "치유의 균형"], "drain", "greek_sage", "독"],
+  ["에피쿠로스", "고대", "철학자", 1.02, 1.13, 1.12, 1.03, ["평온한 일격", "정원의 지혜", "쾌락의 조율"], "drain", "greek_sage", "잠"],
+  ["스파르타쿠스", "고대", "반역가", 1.23, 0.96, 1.06, 1.16, ["검투사 쇄도", "자유의 봉기", "사슬 끊기"], "desperate", "armor_knight", "화상"],
+  ["잔 다르크", "중세", "무인", 1.19, 1.08, 1.14, 1.11, ["오를레앙 돌격", "성스러운 깃발", "신념의 검"], "counter", "armor_knight", "화상"],
+  ["징기스칸", "중세", "리더", 1.25, 1.00, 1.10, 1.20, ["초원 기마대", "제국 대초원", "화살 폭풍"], "multi", "steppe_khan", "화상"],
+  ["살라딘", "중세", "리더", 1.17, 1.09, 1.16, 1.07, ["사막 기병대", "기사도 관용", "초승달 일격"], "guard", "steppe_khan", "화상"],
+  ["토마스 아퀴나스", "중세", "철학자", 1.06, 1.17, 1.14, 0.94, ["신학 논증", "수도원 학문", "이성의 등불"], "guard", "goryeo_scholar", "잠"],
+  ["이븐 시나", "중세", "과학자", 1.04, 1.17, 1.16, 1.01, ["의학 정전", "맥박 분석", "지혜의 처방"], "drain", "steppe_khan", "독"],
+  ["알 콰리즈미", "중세", "과학자", 1.13, 1.13, 1.06, 1.05, ["대수학 계산", "바그다드 지혜", "숫자의 질서"], "focus", "steppe_khan", "감전"],
+  ["구텐베르크", "중세", "공학자", 1.08, 1.11, 1.08, 1.03, ["금속 활자 인쇄", "지식 확산", "활판의 압력"], "multi", "periwig_scholar", "혼란"],
+  ["미야모토 무사시", "중세", "무인", 1.26, 0.98, 1.03, 1.18, ["이도류 베기", "오륜서 검법", "바람과 물의 태세"], "haste", "armor_knight", "동상"],
+  ["최무선", "중세", "공학자", 1.21, 1.04, 1.08, 1.05, ["화약 제조", "진포 해전 화포", "주화 발사"], "chain", "goryeo_scholar", "화상"],
+  ["로빈 후드", "중세", "반역가", 1.15, 1.04, 1.01, 1.20, ["숲속 저격", "의적의 약탈", "부자의 것을 나눠"], "haste", "steppe_khan", "독"],
+  ["마르코 폴로", "중세", "조력자", 1.02, 1.09, 1.08, 1.15, ["동방 견문", "실크로드 안내", "미지의 항로"], "drain", "steppe_khan", "동상"],
+  ["장영실", "근대", "공학자", 1.15, 1.11, 1.10, 1.05, ["자격루 물시계", "앙부일구 측정", "천문 관측기"], "break", "goryeo_scholar", "동상"],
+  ["갈릴레오 갈릴레이", "근대", "과학자", 1.17, 1.06, 1.05, 1.07, ["망원경 관측", "낙하 실험", "그래도 지구는 돈다"], "pierce", "periwig_scholar", "감전"],
+  ["레오나르도 다 빈치", "근대", "공학자", 1.16, 1.11, 1.08, 1.07, ["비행 기계 구상", "해부학 스케치", "만능 천재의 발명"], "multi", "periwig_scholar", "혼란"],
+  ["이순신", "근대", "무인", 1.25, 1.15, 1.25, 1.09, ["학익진 포위", "명량 해협 방어", "거북선 돌격"], "counter", "armor_knight", "화상"],
+  ["나폴레옹", "근대", "리더", 1.24, 1.04, 1.06, 1.16, ["대포 집중 사격", "기동 전술", "황제의 진군"], "burst", "armor_knight", "화상"],
+  ["조지 워싱턴", "근대", "리더", 1.15, 1.09, 1.16, 1.03, ["델라웨어 도하", "건국 의지", "책임의 방패"], "guard", "periwig_scholar", "동상"],
+  ["볼테르", "근대", "철학자", 1.10, 1.11, 1.03, 1.09, ["풍자 일침", "계몽의 목소리", "표현의 자유"], "break", "periwig_scholar", "혼란"],
+  ["루소", "근대", "철학자", 1.08, 1.09, 1.06, 1.05, ["사회계약론", "자연으로의 회귀", "일반의지"], "drain", "periwig_scholar", "잠"],
+  ["제임스 와트", "근대", "공학자", 1.15, 1.06, 1.08, 1.06, ["증기기관 가동", "압력 분출", "산업 동력"], "recoil", "periwig_scholar", "화상"],
+  ["마이클 패러데이", "근대", "과학자", 1.19, 1.07, 1.05, 1.07, ["전자기 유도", "자기장 파동", "전류의 발견"], "chain", "modern_suit", "감전"],
+  ["마리 퀴리", "근대", "과학자", 1.23, 1.08, 1.03, 1.05, ["방사능 연구", "폴로늄 추출", "과학자의 집념"], "recoil", "modern_suit", "독"],
+  ["플로렌스 나이팅게일", "근대", "조력자", 0.98, 1.15, 1.21, 1.07, ["위생 정비", "야전 간호", "등불의 돌봄"], "drain", "modern_suit", "잠"],
+  ["시몬 볼리바르", "근대", "반역가", 1.19, 1.04, 1.08, 1.14, ["해방군 진격", "안데스 돌파", "독립의 외침"], "multi", "armor_knight", "동상"],
+  ["주세페 가리발디", "근대", "반역가", 1.19, 1.00, 1.05, 1.16, ["붉은 셔츠대", "통일 원정", "의용군 돌격"], "haste", "armor_knight", "화상"],
+  ["아인슈타인", "현대", "과학자", 1.26, 1.06, 1.02, 1.09, ["상대성 파동", "광양자 방출", "E=mc^2 에너지"], "focus", "modern_suit", "감전"],
+  ["니콜라 테슬라", "현대", "공학자", 1.25, 1.04, 1.03, 1.12, ["교류 전류 방전", "테슬라 코일", "무선 에너지"], "chain", "modern_suit", "감전"],
+  ["앨런 튜링", "현대", "과학자", 1.21, 1.11, 1.05, 1.10, ["암호 해독", "튜링 머신 연산", "논리 회로"], "pierce", "modern_suit", "혼란"],
+  ["마하트마 간디", "현대", "반역가", 1.04, 1.17, 1.19, 1.03, ["비폭력 저항", "소금 행진", "사티아그라하"], "counter", "greek_sage", "잠"],
+  ["넬슨 만델라", "현대", "리더", 1.15, 1.15, 1.17, 1.05, ["화해와 통합", "자유의 행진", "불굴의 지도력"], "guard", "modern_suit", "잠"],
+  ["마틴 루터 킹", "현대", "조력자", 1.08, 1.15, 1.15, 1.06, ["평등의 연설", "평화 행진", "꿈의 메아리"], "drain", "modern_suit", "잠"],
+  ["라이트 형제", "현대", "공학자", 1.14, 1.08, 1.05, 1.20, ["키티호크 비행", "날개 균형", "하늘 정복"], "haste", "modern_suit", "감전"],
+  ["닐 암스트롱", "현대", "과학자", 1.17, 1.09, 1.10, 1.14, ["달 착륙", "무중력 도약", "인류 첫걸음"], "pierce", "modern_suit", "동상"],
+  ["로잘린드 프랭클린", "현대", "과학자", 1.19, 1.09, 1.06, 1.07, ["X선 회절", "DNA 이중나선", "정밀 분석"], "focus", "modern_suit", "독"],
+  ["프리다 칼로", "현대", "반역가", 1.14, 1.08, 1.08, 1.05, ["자화상 투혼", "초현실 일격", "고통을 넘은 색채"], "desperate", "modern_suit", "혼란"],
+  ["체 게바라", "현대", "반역가", 1.21, 1.00, 1.05, 1.14, ["유격 기습", "혁명 행군", "야전 투혼"], "recoil", "modern_suit", "독"],
+  ["호치민", "현대", "리더", 1.15, 1.08, 1.12, 1.07, ["독립 선언", "밀림 기동", "인민 결집"], "guard", "modern_suit", "독"],
+  ["장 프랑수아 샹폴리옹", "현대", "과학자", 1.12, 1.13, 1.08, 1.05, ["로제타석 해독", "상형문자 풀이", "고대 언어 복원"], "pierce", "modern_suit", "혼란"],
+  ["에이다 러브레이스", "현대", "과학자", 1.17, 1.13, 1.05, 1.09, ["해석기관 코드", "알고리즘 설계", "최초의 프로그래머"], "focus", "modern_suit", "감전"],
+  ["허블", "현대", "과학자", 1.19, 1.09, 1.06, 1.06, ["팽창 우주 관측", "은하 적색편이", "심우주 시선"], "chain", "modern_suit", "동상"],
+  ["오펜하이머", "현대", "과학자", 1.25, 1.02, 1.00, 1.05, ["핵분열 연쇄", "양자 역학", "태양보다 밝은 빛"], "chain", "modern_suit", "화상"],
+  ["요하네스 케플러", "근대", "과학자", 1.15, 1.09, 1.06, 1.05, ["행성 운동 법칙", "타원 궤도", "천체의 조화"], "pierce", "periwig_scholar", "감전"],
+  ["코페르니쿠스", "근대", "과학자", 1.14, 1.11, 1.08, 1.03, ["지동설 전환", "태양 중심 일격", "천구 회전"], "burst", "periwig_scholar", "화상"],
+  ["마젤란", "근대", "조력자", 1.10, 1.08, 1.10, 1.16, ["세계 일주 항해", "해협 돌파", "바다의 나침반"], "multi", "armor_knight", "동상"],
+  ["바스코 다 가마", "중세", "조력자", 1.08, 1.08, 1.08, 1.14, ["희망봉 항로", "인도 항해", "파도의 길잡이"], "multi", "armor_knight", "동상"],
+  ["이븐 바투타", "중세", "조력자", 1.06, 1.09, 1.10, 1.16, ["대여행 기록", "사막 대상", "세계의 길동무"], "drain", "steppe_khan", "화상"],
+  ["정화", "중세", "리더", 1.17, 1.09, 1.17, 1.07, ["보물선 함대", "대항해 원정", "바다의 제독"], "guard", "goryeo_scholar", "동상"],
+  ["문익점", "중세", "조력자", 1.04, 1.11, 1.15, 1.03, ["목화씨 전래", "따뜻한 옷감", "생활의 변화"], "drain", "goryeo_scholar", "잠"],
+  ["정약용", "근대", "공학자", 1.17, 1.15, 1.12, 1.05, ["거중기 설계", "목민심서 지혜", "실학의 집대성"], "break", "goryeo_scholar", "동상"],
+  ["에디슨", "현대", "공학자", 1.19, 1.06, 1.06, 1.07, ["전구 점등", "축음기 울림", "발명왕의 일격"], "chain", "modern_suit", "감전"],
+  ["스티븐 호킹", "현대", "과학자", 1.23, 1.09, 1.06, 1.03, ["블랙홀 복사", "특이점 이론", "우주 시간의 비밀"], "focus", "modern_suit", "감전"],
+  ["말랄라 유사프자이", "현대", "조력자", 1.08, 1.13, 1.13, 1.09, ["배움의 목소리", "교육의 권리", "용기의 연설"], "drain", "modern_suit", "잠"],
+  ["그레타 툰베리", "현대", "반역가", 1.10, 1.11, 1.08, 1.09, ["기후 행동 외침", "거리의 시위", "내일을 향한 경고"], "break", "modern_suit", "동상"],
+  ["크롬웰", "근대", "리더", 1.21, 1.11, 1.17, 1.07, ["철기군 돌격", "호국경의 호령", "공화국의 검"], "break", "armor_knight", "화상"],
+  ["링컨", "근대", "리더", 1.19, 1.15, 1.21, 1.05, ["연방 수호의 결단", "해방의 선언", "국민의 의지"], "guard", "modern_suit", "잠"],
+  ["진흥왕", "고대", "리더", 1.23, 1.13, 1.19, 1.09, ["순수비의 위엄", "화랑도 진군", "한강 정벌의 일격"], "burst", "joseon_king", "화상"],
+  ["헤라클레이토스", "고대", "철학자", 1.15, 1.06, 1.06, 1.12, ["만물 유전 파동", "에페소스의 불꽃", "투쟁의 조화"], "desperate", "greek_sage", "화상"],
+  ["디오게네스", "고대", "철학자", 1.10, 1.13, 1.12, 1.03, ["통 속의 일갈", "대낮의 등불", "자유로운 빈곤"], "counter", "greek_sage", "혼란"],
+  ["솔론", "고대", "리더", 1.08, 1.15, 1.14, 1.01, ["아테네 개혁령", "부채 탕감의 일격", "법치의 균형"], "guard", "greek_sage", "잠"],
+  ["카이사르", "고대", "무인", 1.24, 1.08, 1.14, 1.16, ["루비콘 강 도하", "갈리아 전격", "왔노라 보았노라"], "haste", "roman_toga", "감전"],
+  ["을지문덕", "고대", "무인", 1.22, 1.11, 1.15, 1.12, ["살수 대첩 기습", "여장군 시조", "수공의 물결"], "chain", "armor_knight", "동상"],
+  ["관우", "고대", "무인", 1.25, 1.09, 1.19, 1.05, ["청룡언월도 베기", "오관참육장", "의리의 붉은 칼날"], "desperate", "armor_knight", "화상"],
+  ["유클리드", "고대", "과학자", 1.13, 1.13, 1.06, 1.03, ["원론의 공리", "기하학 작도", "증명의 빛"], "focus", "greek_sage", "감전"],
+  ["라부아지에", "근대", "과학자", 1.19, 1.08, 1.05, 1.07, ["질량 보존의 법칙", "연소 실험", "근대 화학의 불꽃"], "chain", "periwig_scholar", "화상"],
+  ["다윈", "근대", "과학자", 1.12, 1.11, 1.14, 1.07, ["자연 선택 진화", "비글호 항해", "적자생존의 지혜"], "drain", "periwig_scholar", "독"],
+  ["베토벤", "근대", "조력자", 1.13, 1.09, 1.08, 1.11, ["운명 교향곡", "환희의 송가", "폭풍의 선율"], "multi", "periwig_scholar", "혼란"],
+  ["레닌", "현대", "반역가", 1.17, 1.06, 1.08, 1.09, ["혁명의 선언", "대중 결집", "격변의 깃발"], "break", "modern_suit", "화상"],
+  ["로자 룩셈부르크", "현대", "반역가", 1.15, 1.06, 1.06, 1.12, ["자유와 연대", "파업의 함성", "비판의 날카로움"], "haste", "modern_suit", "혼란"],
+  ["함무라비", "고대", "리더", 1.16, 1.14, 1.16, 1.00, ["바빌론 법전 선포", "눈에는 눈", "질서의 돌비"], "break", "steppe_khan", "잠"],
+  ["페리클레스", "고대", "리더", 1.10, 1.13, 1.12, 1.05, ["아테네 황금기", "민주주의 연설", "파르테논의 빛"], "guard", "greek_sage", "잠"],
+  ["아소카", "고대", "리더", 1.09, 1.17, 1.19, 0.98, ["법칙의 석주", "자비의 선언", "평화의 수호"], "counter", "steppe_khan", "잠"],
+  ["제논", "고대", "철학자", 1.07, 1.12, 1.06, 1.03, ["역설의 화살", "스토아의 침착", "이성의 매듭"], "focus", "greek_sage", "혼란"],
+  ["탈레스", "고대", "과학자", 1.12, 1.10, 1.07, 1.04, ["만물의 근원 물", "일식 예측", "초기 기하학"], "pierce", "greek_sage", "동상"],
+  ["에라토스테네스", "고대", "과학자", 1.15, 1.09, 1.06, 1.07, ["지구 둘레 계산", "그림자 각도", "알렉산드리아 서고"], "focus", "greek_sage", "감전"],
+  ["장보고", "중세", "무인", 1.20, 1.09, 1.13, 1.14, ["청해진 함대", "황해 제해권", "바다의 무사"], "haste", "armor_knight", "동상"],
+  ["강감찬", "중세", "무인", 1.23, 1.14, 1.17, 1.06, ["귀주 대첩 기습", "물길 개방", "노장의 묵직한 검"], "counter", "goryeo_scholar", "동상"],
+  ["서희", "중세", "조력자", 1.05, 1.15, 1.12, 1.09, ["외교 담판 일격", "강동 6주 협상", "지혜의 말발"], "guard", "goryeo_scholar", "혼란"],
+  ["이성계", "중세", "무인", 1.24, 1.09, 1.15, 1.12, ["신궁의 연발", "위화도 회군", "새 왕조의 칼날"], "multi", "armor_knight", "화상"],
+  ["정도전", "중세", "조력자", 1.10, 1.13, 1.10, 1.07, ["법전 설계", "개혁의 청사진", "문관의 결단"], "break", "goryeo_scholar", "혼란"],
+  ["신사임당", "근대", "조력자", 1.07, 1.14, 1.13, 1.06, ["초충도 필치", "묵포도 섬세함", "예술의 조화"], "drain", "goryeo_scholar", "잠"],
+  ["허준", "근대", "과학자", 1.04, 1.16, 1.19, 1.04, ["동의보감 집필", "침술과 약초", "생명의 처방"], "drain", "goryeo_scholar", "독"],
+  ["김정호", "근대", "공학자", 1.12, 1.11, 1.10, 1.13, ["대동여지도 제작", "산맥과 하천 측량", "길 위의 지도"], "haste", "goryeo_scholar", "동상"],
+  ["홍길동", "근대", "반역가", 1.18, 1.03, 1.06, 1.21, ["축지법 기습", "활빈당의 일격", "신출귀몰 분신"], "multi", "goryeo_scholar", "혼란"],
+  ["전봉준", "근대", "반역가", 1.20, 1.05, 1.11, 1.10, ["녹두장면 함성", "평등의 깃발", "민중의 돌격"], "desperate", "goryeo_scholar", "화상"],
+  ["안중근", "근대", "반역가", 1.24, 1.07, 1.12, 1.12, ["동양 평화 의지", "단호한 총성", "흔들리지 않는 눈빛"], "burst", "modern_suit", "감전"],
+  ["유관순", "근대", "반역가", 1.14, 1.09, 1.10, 1.15, ["아우내 만세", "횃불의 외침", "꺼지지 않는 용기"], "desperate", "goryeo_scholar", "화상"],
+  ["김구", "현대", "리더", 1.16, 1.14, 1.16, 1.05, ["백범의 발걸음", "문화의 힘", "조국 독립 의지"], "guard", "modern_suit", "잠"],
+  ["에라스무스", "근대", "철학자", 1.06, 1.14, 1.09, 1.02, ["인문주의 풍자", "우신예찬", "학자의 날카로움"], "focus", "periwig_scholar", "혼란"],
+  ["베이컨", "근대", "철학자", 1.11, 1.11, 1.08, 1.04, ["실험과 관찰", "아는 것이 힘", "경험의 일격"], "pierce", "periwig_scholar", "감전"],
+  ["데카르트", "근대", "철학자", 1.10, 1.12, 1.07, 1.06, ["나는 생각한다", "좌표의 기하학", "의심 끝의 진리"], "focus", "periwig_scholar", "혼란"],
+  ["스피노자", "근대", "철학자", 1.08, 1.15, 1.10, 1.00, ["자연의 질서", "윤리학 증명", "고요한 통찰"], "counter", "periwig_scholar", "잠"],
+  ["존 로크", "근대", "철학자", 1.07, 1.13, 1.10, 1.03, ["백지설 탐구", "생명과 자유", "시민의 권리"], "guard", "periwig_scholar", "잠"],
+  ["애덤 스미스", "근대", "철학자", 1.10, 1.11, 1.08, 1.07, ["보이지 않는 손", "국부론 분석", "분업의 효율"], "break", "periwig_scholar", "혼란"],
+  ["칸트", "근대", "철학자", 1.09, 1.16, 1.11, 0.99, ["순수이성 비판", "정언명령 일격", "의무의 빛"], "counter", "periwig_scholar", "잠"],
+  ["니체", "근대", "철학자", 1.19, 1.04, 1.06, 1.13, ["초인의 의지", "심연을 넘어", "망치로 치는 철학"], "desperate", "periwig_scholar", "화상"],
+  ["멘델레예프", "근대", "과학자", 1.18, 1.09, 1.07, 1.05, ["원소 주기율표", "빈칸의 예언", "화학의 배열"], "focus", "modern_suit", "독"],
+  ["루이 파스퇴르", "근대", "과학자", 1.10, 1.15, 1.16, 1.05, ["저온 살균법", "백신의 방패", "미생물 발견"], "drain", "modern_suit", "독"],
+  ["알렉산더 플레밍", "현대", "과학자", 1.07, 1.16, 1.17, 1.04, ["페니실린 발견", "푸른곰팡이 기적", "회복의 항생"], "drain", "modern_suit", "독"],
+  ["그레고어 멘델", "근대", "과학자", 1.12, 1.12, 1.11, 1.03, ["완두콩 유전", "우성과 열성", "법칙의 계승"], "focus", "goryeo_scholar", "잠"],
+  ["막스 플랑크", "현대", "과학자", 1.22, 1.08, 1.05, 1.06, ["양자 에너지", "불연속의 파동", "물리의 새 지평"], "chain", "modern_suit", "감전"],
+  ["닐스 보어", "현대", "과학자", 1.20, 1.08, 1.05, 1.08, ["원자 궤도 모형", "상보성 원리", "전자의 도약"], "pierce", "modern_suit", "감전"],
+  ["베르너 하이젠베르크", "현대", "과학자", 1.21, 1.06, 1.04, 1.14, ["불확정성 원리", "흔들리는 파동", "관측의 역설"], "haste", "modern_suit", "혼란"],
+  ["리처드 파인만", "현대", "과학자", 1.23, 1.05, 1.05, 1.12, ["파인만 도표", "경로 적분", "재치 있는 폭발"], "chain", "modern_suit", "감전"],
+  ["칼 세이건", "현대", "과학자", 1.14, 1.12, 1.10, 1.07, ["창백한 푸른 점", "코스모스 항해", "별먼지의 기억"], "focus", "modern_suit", "동상"],
+  ["제인 구달", "현대", "과학자", 1.05, 1.15, 1.14, 1.10, ["곰베 숲 관찰", "생명 존중", "함께 사는 길"], "drain", "modern_suit", "잠"],
+  ["팀 버너스리", "현대", "공학자", 1.16, 1.12, 1.08, 1.14, ["월드 와이드 웹", "연결의 신호", "정보의 그물"], "haste", "modern_suit", "감전"],
+  ["데니스 리치", "현대", "공학자", 1.18, 1.11, 1.07, 1.11, ["C언어 설계", "시스템의 핵심", "정밀한 코드"], "pierce", "modern_suit", "감전"],
+  ["켄 톰프슨", "현대", "공학자", 1.17, 1.10, 1.08, 1.12, ["유닉스 커널", "명령의 일격", "견고한 구조"], "break", "modern_suit", "감전"],
+  ["모차르트", "근대", "조력자", 1.11, 1.09, 1.07, 1.17, ["천상의 선율", "교향곡 연주", "화음의 파동"], "multi", "periwig_scholar", "잠"],
+  ["요한 세바스찬 바흐", "근대", "조력자", 1.09, 1.13, 1.10, 1.06, ["대위법 질서", "푸가의 조율", "장엄한 울림"], "guard", "periwig_scholar", "잠"],
+  ["빈센트 반 고흐", "근대", "조력자", 1.15, 1.04, 1.06, 1.11, ["별이 빛나는 밤", "소용돌이 붓질", "타오르는 색채"], "desperate", "modern_suit", "화상"],
+  ["클로드 모네", "근대", "조력자", 1.08, 1.11, 1.09, 1.10, ["수련의 빛", "인상주의 잔상", "안개 속 일격"], "drain", "modern_suit", "동상"],
+  ["파블로 피카소", "현대", "조력자", 1.16, 1.07, 1.07, 1.12, ["입체파 분할", "다각도 기습", "형식의 파괴"], "break", "modern_suit", "혼란"],
+  ["미켈란젤로", "근대", "공학자", 1.19, 1.12, 1.13, 1.05, ["다비드의 기상", "천지창조 손길", "돌을 깨우는 힘"], "burst", "greek_sage", "동상"],
+  ["브루넬레스키", "근대", "공학자", 1.14, 1.13, 1.10, 1.06, ["피렌체 돔 설계", "원근법 작도", "하중의 균형"], "guard", "greek_sage", "동상"],
+  ["로버트 훅", "근대", "과학자", 1.15, 1.10, 1.07, 1.07, ["탄성의 법칙", "세포 발견", "미세 관찰"], "pierce", "periwig_scholar", "독"],
+  ["윌리엄 하비", "근대", "과학자", 1.08, 1.14, 1.15, 1.05, ["혈액 순환 규명", "심장의 박동", "생명의 흐름"], "drain", "periwig_scholar", "독"],
+  ["에드워드 제너", "근대", "과학자", 1.06, 1.16, 1.17, 1.04, ["우두 접종", "면역의 방패", "예방의 지혜"], "guard", "periwig_scholar", "독"],
+  ["김부식", "중세", "철학자", 1.24, 1.16, 1.18, 1.12, ["삼국사기 집필", "유교 사관 일격", "고려 문신의 기개"], "counter", "goryeo_scholar", "혼란"]
+];
+
+const UNIQUE_STYLE_LABEL = {
+  multi: "2연타", drain: "흡혈", pierce: "방어관통", guard: "철벽수호",
+  burst: "필살일격", recoil: "반동폭격", haste: "신속연격", break: "방어파괴",
+  desperate: "배수역전", counter: "반격태세", chain: "연쇄폭발", focus: "집중조준"
+};
+
+const MERIT_DESC = {
+  multi: "고유기 2회 타격 + 상태이상",
+  drain: "준 피해 일부 체력 흡수",
+  pierce: "상대 방어력 대폭 무시",
+  guard: "이번 턴 방어강화 + 받는 피해 감소",
+  burst: "초강력 단발 일격",
+  recoil: "큰 피해 대신 반동 소모",
+  haste: "신속 추가타 발동",
+  break: "상대 방어력 약화",
+  desperate: "체력이 낮을수록 위력 상승",
+  counter: "방어강화 + 반격 태세",
+  chain: "추가 폭발 피해",
+  focus: "상성 적중 시 위력 강화"
+};
+
+const CHARACTERS = RAW_CHARACTERS.map(function (row, idx) {
+  const name = row[0];
+  const era = row[1];
+  const job = row[2];
+  const atkM = row[3];
+  const defM = row[4];
+  const hpM = row[5];
+  const spdM = row[6];
+  const skills = row[7];
+  const uniqueStyle = row[8];
+  const outfit = row[9];
+  const statusType = row[10] || STATUS_LIST[idx % STATUS_LIST.length];
+
+  let uniquePower = 1.18;
+  if (uniqueStyle === "burst") uniquePower = 1.40;
+  else if (uniqueStyle === "recoil") uniquePower = 1.45;
+  else if (uniqueStyle === "multi") uniquePower = 0.76;
+  else if (uniqueStyle === "desperate") uniquePower = 1.16;
+
+  return {
+    id: idx,
+    name: name,
+    era: era,
+    job: job,
+    atkM: atkM,
+    defM: defM,
+    hpM: hpM,
+    spdM: spdM,
+    uniqueStyle: uniqueStyle,
+    meritDesc: MERIT_DESC[uniqueStyle] || "고유 능력",
+    outfit: outfit,
+    statusType: statusType,
+    bst: Number((atkM + defM + hpM + spdM).toFixed(2)),
+    skills: [
+      { name: skills[0], type: "era", power: 1.02, style: "일반" },
+      { name: skills[1], type: "job", power: 1.10, style: "특수" },
+      {
+        name: skills[2],
+        type: "unique",
+        power: uniquePower,
+        style: UNIQUE_STYLE_LABEL[uniqueStyle] || "고유"
+      }
+    ]
+  };
+});
+
+const RELIC_POOL = [
+  { id: "hunmin", name: "훈민정음", desc: "방어+10%, 상성위력+8%", defPct: 0.10, critAmp: 0.08 },
+  { id: "jagi", name: "자격루", desc: "속도+12%, 턴당체력+3%", spdPct: 0.12, healTurnPct: 0.03 },
+  { id: "geobuk", name: "거북선", desc: "방어+18%, 체력+8%", defPct: 0.18, hpPct: 0.08 },
+  { id: "singijeon", name: "신기전", desc: "공격+12%, 속도+6%, 관통+10%", atkPct: 0.12, spdPct: 0.06, pierceBonus: 0.10 },
+  { id: "cheonsang", name: "천상열차분야지도", desc: "공격+10%, 방어+8%, 상성위력+10%", atkPct: 0.10, defPct: 0.08, critAmp: 0.10 },
+  { id: "geojunggi", name: "거중기", desc: "공격+14%, 방어+6%, 관통+12%", atkPct: 0.14, defPct: 0.06, pierceBonus: 0.12 },
+  { id: "jipyeonjeon", name: "집현전", desc: "체력+10%, 공격+8%, 턴당체력+4%", hpPct: 0.10, atkPct: 0.08, healTurnPct: 0.04 },
+  { id: "silla_gold", name: "신라 금관", desc: "체력+15%, 방어+7%", hpPct: 0.15, defPct: 0.07 },
+  { id: "baekje_incense", name: "백제 금동대향로", desc: "체력+12%, 방어+6%, 흡혈+8%", hpPct: 0.12, defPct: 0.06, drainBonus: 0.08 },
+  { id: "goryeo_celadon", name: "고려 청자", desc: "체력+12%, 속도+8%, 턴당체력+5%", hpPct: 0.12, spdPct: 0.08, healTurnPct: 0.05 },
+  { id: "palman", name: "팔만대장경", desc: "방어+15%, 체력+6%, 턴당체력+4%", defPct: 0.15, hpPct: 0.06, healTurnPct: 0.04 },
+  { id: "hwaseong", name: "수원 화성", desc: "방어+18%, 상성위력+7%", defPct: 0.18, critAmp: 0.07 },
+  { id: "chugugi", name: "측우기", desc: "체력+10%, 속도+10%, 흡혈+7%", hpPct: 0.10, spdPct: 0.10, drainBonus: 0.07 },
+  { id: "angbu", name: "앙부일구", desc: "속도+14%, 공격+6%, 상성위력+8%", spdPct: 0.14, atkPct: 0.06, critAmp: 0.08 },
+  { id: "principia", name: "프린키피아", desc: "공격+15%, 관통+14%", atkPct: 0.15, pierceBonus: 0.14 },
+  { id: "prism", name: "뉴턴의 프리즘", desc: "공격+11%, 속도+9%, 상성위력+12%", atkPct: 0.11, spdPct: 0.09, critAmp: 0.12 },
+  { id: "relativity", name: "상대성 노트", desc: "공격+16%, 속도+8%, 관통+10%", atkPct: 0.16, spdPct: 0.08, pierceBonus: 0.10 },
+  { id: "tesla_coil", name: "테슬라 코일", desc: "공격+13%, 속도+10%, 상성위력+11%", atkPct: 0.13, spdPct: 0.10, critAmp: 0.11 },
+  { id: "turing_code", name: "에니그마 해독기", desc: "속도+15%, 방어+7%, 관통+12%", spdPct: 0.15, defPct: 0.07, pierceBonus: 0.12 },
+  { id: "dna_helix", name: "DNA 이중나선 모형", desc: "체력+14%, 공격+8%, 흡혈+10%", hpPct: 0.14, atkPct: 0.08, drainBonus: 0.10 }
+];
+
+const FLOOR_BOSS_CONFIG = {
+  10: { name: "아인슈타인", quote: "시간과 공간의 경계를 넘어서는 자!", icon: "⏳", hpMult: 2.8 },
+  20: { name: "크롬웰", quote: "철기군의 엄격한 심판을 받아라!", icon: "⚔️", hpMult: 4.0 },
+  30: { name: "링컨", quote: "국민을 위한, 국민에 의한 정의!", icon: "🏛️", hpMult: 5.5 },
+  40: { name: "진흥왕", quote: "한강의 제해권을 장악한 불멸의 정복자!", icon: "🌊", hpMult: 7.5 },
+  50: { name: "소크라테스", quote: "너 자신을 알라 — 탑의 정점에서 진리를 깨달아라!", icon: "🦉", hpMult: 10.5 }
+};
+
+const ACHIEVEMENT_DEFS = [
+  { id: "rebel_kill_leader_5", label: "반역가 - 리더 5명 처치" },
+  { id: "rebel_kill_10", label: "반역가 누적 10승 달성" },
+  { id: "leader_kill_rebel_5", label: "리더 - 반역가 5명 처치" },
+  { id: "warrior_kill_phil_5", label: "무인 - 철학자 5명 처치" },
+  { id: "phil_kill_warrior_5", label: "철학자 - 무인 5명 처치" },
+  { id: "eng_kill_sci_5", label: "공학자 - 과학자 5명 처치" },
+  { id: "sci_kill_10", label: "과학자 - 전 직업 상성 10승 달성" },
+  { id: "supereff_15", label: "상성 2배 일격 15회 적중" },
+  { id: "multi_hit_8", label: "2연타 공격 8회 발동" },
+  { id: "drain_heal_8", label: "흡혈 회복 8회 발동" },
+  { id: "pierce_hit_8", label: "방어관통 공격 8회 적중" },
+  { id: "guard_use_6", label: "철벽수호 태세 6회 발동" },
+  { id: "burst_hit_8", label: "필살일격 8회 적중" },
+  { id: "recoil_hit_5", label: "반동폭격 5회 감행" },
+  { id: "haste_hit_6", label: "신속연격 추가타 6회 적중" },
+  { id: "scout_success_3", label: "스카웃(25%) 3회 성공" },
+  { id: "scout_success_7", label: "스카웃(25%) 7회 성공" },
+  { id: "roster_6", label: "동료 6명 풀파티 달성" },
+  { id: "relic_5", label: "유물 5개 수집" },
+  { id: "relic_12", label: "유물 12개 수집" },
+  { id: "relic_20", label: "유물 20개 만땅 달성" },
+  { id: "floor_10", label: "10층 아인슈타인 격파" },
+  { id: "floor_25", label: "25층 중반부 돌파" },
+  { id: "floor_40", label: "40층 진흥왕 격파" },
+  { id: "floor_50", label: "50층 소크라테스 격파 및 타워 정복" }
+];
+
+/* 비상 중학교 역사 200제 (5단원 각 40문제) */
+const QUIZ_BANK = [
+  /* 1. 문명의 기원 (40문제) */
+  { topic: "1. 문명의 기원", q: "인류가 뗀석기를 사용하며 이동 생활을 하던 시대는?", opts: ["구석기 시대", "신석기 시대", "청동기 시대", "철기 시대"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "간석기와 빗살무늬 토기를 사용하고 농경·목축이 시작된 시대는?", opts: ["신석기 시대", "구석기 시대", "청동기 시대", "고조선 시대"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "청동기 시대에 지배층의 권력을 보여 주기 위해 만든 무덤은?", opts: ["고인돌", "굴식 돌방무덤", "돌무지덧널무덤", "전방후원분"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "비파형 동검과 거친무늬 거울이 대표 유물인 시대는?", opts: ["청동기 시대", "구석기 시대", "신석기 시대", "통일신라 시대"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "철기 시대 이후 만주와 한반도 일대에서 세형 동검과 함께 나타난 화폐는?", opts: ["명도전", "건원중보", "상평통보", "해동통보"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "단군왕검이 건국했으며 '널리 인간을 이롭게 한다'는 이념을 담은 나라는?", opts: ["고조선", "부여", "옥저", "동예"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "생명과 사유 재산을 보호하고 노동력을 중시한 고조선의 법은?", opts: ["8조법", "율령", "경국대전", "대동법"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "고조선 멸망 이후 만주 송화강 유역에서 발전하며 12월에 영고를 연 나라는?", opts: ["부여", "고구려", "옥저", "동예"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "10월에 동맹이라는 제천 행사를 열었고 서옥제 풍습이 있던 나라는?", opts: ["고구려", "부여", "옥저", "마한"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "함경도 동해안 지역에 자리 잡았으며 가족 공동묘인 골장제가 있던 나라는?", opts: ["옥저", "부여", "동예", "변한"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "10월에 무천을 열었고 다른 부족의 영역을 침범하면 배상하는 책화가 있던 나라는?", opts: ["동예", "부여", "옥저", "진한"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "삼한 중 철이 풍부해 덩이쇠를 화폐처럼 쓰고 낙랑·왜와 교역한 나라는?", opts: ["변한", "마한", "진한", "고구려"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "삼한에서 제사장이 다스리던 신성 지역을 무엇이라 불렀는가?", opts: ["소도", "경당", "서당", "향교"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "티그리스강과 유프라테스강 유역에서 발달해 쐐기문자를 쓴 문명은?", opts: ["메소포타미아 문명", "이집트 문명", "인더스 문명", "황허 문명"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "'눈에는 눈, 이에는 이'라는 보복주의 원칙이 담긴 바빌로니아의 법전은?", opts: ["함무라비 법전", "12표법", "로마법 대전", "대헌장"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "나일강 유역에서 발달해 피라미드와 상형문자, 태양력을 만든 문명은?", opts: ["이집트 문명", "메소포타미아 문명", "인더스 문명", "황허 문명"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "모헨조다로와 하라파 유적을 남겼으며 계획도시의 모습을 보인 문명은?", opts: ["인더스 문명", "이집트 문명", "메소포타미아 문명", "황허 문명"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "거북 배딱지나 짐승 뼈에 점친 내용을 새긴 중국 상나라의 문자는?", opts: ["갑골문자", "설형문자", "상형문자", "훈민정음"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "주나라가 제후를 봉건하고 혈연과 예(禮)로 질서를 유지하려 한 제도는?", opts: ["봉건제", "군현제", "과거제", "품관촌제"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "춘추 전국 시대에 혼란을 극복하기 위해 등장한 여러 사상가와 학파를 무엇이라 하는가?", opts: ["제자백가", "사림파", "실학파", "위정척사파"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "인(仁)과 예(禮)를 강조하며 도덕적 수양과 사회 질서를 중시한 사상가는?", opts: ["공자", "노자", "한비자", "묵자"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "무위자연을 강조하며 인위적인 규범에서 벗어나 자연에 따를 것을 말한 사상은?", opts: ["도가 사상", "유가 사상", "법가 사상", "묵가 사상"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "엄격한 법과 상벌로 강력한 통치 질서를 확립하려 한 사상은?", opts: ["법가 사상", "유가 사상", "도가 사상", "불교 사상"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "기원전 221년 중국을 최초로 통일하고 군현제와 중앙집권 체제를 확립한 황제는?", opts: ["진시황", "한 무제", "당 태종", "송 태조"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "한나라 무제 때 장건을 서역에 파견하면서 본격화된 동서 교역로는?", opts: ["비단길", "은길", "향료길", "소금길"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "기원전 6세기경 고타마 싯다르타가 열어 자비와 평등을 강조한 종교는?", opts: ["불교", "유교", "도교", "이슬람교"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "인도 마우리아 왕조를 통일하고 불교를 보호하며 곳곳에 석주를 세운 왕은?", opts: ["아소카 왕", "찬드라굽타", "쿠빌라이 칸", "악바르 대제"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "고대 인도에서 직업과 신분을 엄격히 구분한 사회 신분 제도는?", opts: ["카스트제", "신분제", "골품제", "반상제"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "인도 굽타 왕조 시기에 발달해 힌두교의 기틀을 마련한 언어는?", opts: ["산스크리트어", "라틴어", "아랍어", "한자"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "에게 문명권에서 출발해 폴리스라는 도시 국가를 이룬 고대 문명은?", opts: ["그리스 문명", "로마 문명", "페르시아 문명", "이집트 문명"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "아테네에서 시민들이 민회에 직접 참여해 법과 정책을 결정한 정치 형태는?", opts: ["직접 민주정", "입헌군주정", "의회 민주정", "전제군주정"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "그리스 문화와 오리엔트 문화가 결합한 헬레니즘 세계를 연 정복자는?", opts: ["알렉산드로스", "카이사르", "한니발", "키루스 2세"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "지중해 패권을 두고 로마와 카르타고가 맞붙은 전쟁은?", opts: ["포에니 전쟁", "펠로폰네소스 전쟁", "백년 전쟁", "장미 전쟁"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "로마 공화정 시기에 평민의 권익을 보호하기 위해 성문화한 초기 법전은?", opts: ["12표법", "함무라비 법전", "나폴레옹 법전", "권리 장전"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "로마 제국 초대 황제로서 약 200년간의 '로마의 평화' 시대를 연 인물은?", opts: ["아우구스투스", "네로", "디오클레티아누스", "율리우스 카이사르"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "313년 밀라노 칙령을 발표해 로마 제국에서 크리스트교를 공인한 황제는?", opts: ["콘스탄티누스", "테오도시우스", "유스티니아누스", "아우구스투스"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "로마 제국의 건축과 법 전통을 계승하며 동지중해에서 발전한 제국은?", opts: ["비잔티움 제국", "신성 로마 제국", "프랑크 왕국", "오스만 제국"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "구석기 시대 사람들이 추위와 맹수를 피하고 생활 터전으로 삼은 곳은?", opts: ["동굴과 막집", "고층 석탑", "온돌 기와집", "목조 누각"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "신석기 시대 사람들이 정착 생활을 하며 식량을 보관하기 위해 만든 것은?", opts: ["토기와 갈판·갈돌", "비파형 동검", "거친무늬 거울", "세형 동검"], ans: 0 },
+  { topic: "1. 문명의 기원", q: "지중해 해상 교역을 주도하며 표음문자를 만들어 알파벳의 바탕이 된 민족은?", opts: ["페니키아인", "수메르인", "아카드인", "히타이트인"], ans: 0 },
+
+  /* 2. 동아시아·서아시아 (40문제) */
+  { topic: "2. 동아시아·서아시아", q: "고구려 소수림왕 때 불교를 공인하고 인재 양성을 위해 세운 교육 기관은?", opts: ["태학", "국학", "성균관", "경당"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "고구려 광개토대왕의 만주 정복 업적을 기록한 비석은?", opts: ["광개토대왕릉비", "무령왕릉 지석", "진흥왕 순수비", "화랑세기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "612년 고구려 을지문덕이 살수에서 수나라 별동대를 크게 물리친 전투는?", opts: ["살수대첩", "귀주대첩", "안시성 전투", "황산벌 전투"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "백제 근초고왕 때 마한을 복속하고 전성기를 이루며 왜와 교류한 시기는?", opts: ["4세기", "1세기", "7세기", "10세기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "백제 무령왕릉에서 출토되어 무덤의 축조 연대와 주인을 알려 준 유물은?", opts: ["무령왕릉 지석", "금동대향로", "칠지도", "천마총 금관"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "신라 법흥왕 때 불교를 공인하고 반포한 국가 통치 규범은?", opts: ["율령", "훈요 10조", "경국대전", "홍범 14조"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "신라 진흥왕이 한강 유역을 차지한 뒤 영토 확장을 기념해 세운 비석은?", opts: ["순수비", "광개토대왕릉비", "충주 고구려비", "무령왕릉 지석"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "6세기 초 낙동강 유역에서 철기 문화를 바탕으로 발전한 연맹 왕국은?", opts: ["가야", "부여", "옥저", "동예"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "고구려 멸망 이후 698년 대조영이 고구려 유민과 말갈인을 이끌고 세운 나라는?", opts: ["발해", "후백제", "후고구려", "고려"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "발해가 전성기를 맞아 당나라로부터 '해동성국'이라 불리던 시기의 왕은?", opts: ["선왕", "고왕", "무왕", "문왕"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "신라 신문왕 때 왕권을 강화하기 위해 폐지한 귀족 회의 기구는?", opts: ["화백 회의", "정방", "도병마사", "의정부"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "통일신라 때 아미타 신앙을 전파하여 불교 대중화에 힘쓴 승려는?", opts: ["원효", "의상", "혜초", "자장"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "통일신라 의상이 화엄 사상을 바탕으로 영주에 창건한 사찰은?", opts: ["부석사", "불국사", "해인사", "황룡사"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "통일신라 혜초가 인도 일대를 순례한 뒤 남긴 기행문은?", opts: ["왕오천축국전", "삼국사기", "삼국유사", "제왕운기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "중국 위진 남북조 시대의 혼란을 수습하고 수나라를 거쳐 등장한 대제국은?", opts: ["당나라", "진나라", "한나라", "명나라"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "당나라 때 과거제가 정비되고 율령 체제가 완성되며 동아시아 문화가 교류된 시기는?", opts: ["당의 전성기", "춘추 시대", "삼국지 시대", "청 말기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "중국 송나라 때 발달해 상업과 도시 경제, 나침반·화약·인쇄술 발전을 이끈 시기는?", opts: ["송나라 시기", "상나라 시기", "주나라 시기", "원나라 시기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "7세기 아라비아 반도에서 무함마드가 창시한 유일신 종교는?", opts: ["이슬람교", "불교", "힌두교", "조로아스터교"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "이슬람 세계에서 알라의 말씀을 기록한 경전은?", opts: ["쿠란", "성경", "논어", "베다"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "바그다드를 중심으로 그리스·페르시아·인도 학문을 번역·발전시킨 왕조는?", opts: ["아바스 왕조", "우마이야 왕조", "사산 왕조", "오스만 제국"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "13세기 초 유라시아 대륙을 연결하며 동서 교류를 크게 넓힌 제국은?", opts: ["몽골 제국", "비잔티움 제국", "마우리아 제국", "신라"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "몽골 제국의 황제 쿠빌라이 칸이 중국 본토와 만주 지역에 세운 왕조는?", opts: ["원나라", "송나라", "명나라", "청나라"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "1368년 한족이 몽골 지배를 몰아내고 세운 중국의 왕조는?", opts: ["명나라", "청나라", "수나라", "진나라"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "17세기 여진족이 세워 중국 대륙과 몽골·티베트까지 다스린 제국은?", opts: ["청나라", "명나라", "원나라", "당나라"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "일본 고대 국가의 틀을 갖추며 불교와 율령을 수용한 시기는?", opts: ["아스카·나라 시대", "에도 막부 시대", "메이지 유신기", "가마쿠라 막부기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "12세기 말 일본에서 무사 정권인 막부 체제를 처음 연 곳은?", opts: ["가마쿠라 막부", "에도 막부", "무로마치 막부", "헤이안 조정"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "17세기 초 도쿠가와 이에야스가 열고 기독교 금지·쇄국 정책을 펼친 막부는?", opts: ["에도 막부", "가마쿠라 막부", "무로마치 막부", "메이지 정부"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "발해의 중앙 통치 기구 중 정당성·선조성·중대성으로 이루어진 제도는?", opts: ["3성 6부", "의정부 6조", "중서문하성", "상서성"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "통일신라 말기 지방에서 세력을 키운 호족과 육두품이 새로운 사회를 요구한 배경은?", opts: ["중앙 귀족의 권력 독점과 지방 통제 약화", "외세의 침략이 전혀 없었기 때문", "과거제가 모든 백성에게 개방되었기 때문", "상업이 완전히 사라졌기 때문"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "이슬람 상인과 학자들이 유럽에 전한 학문·기술로 옳은 것은?", opts: ["제지술·나침반·아라비아 숫자·천문학", "증기기관·전구·비행기", "고인돌·비파형 동검·명도전", "갑골문자·만리장성·병마용"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "동아시아 문화권에서 공통으로 나타난 문화적 요소가 아닌 것은?", opts: ["한자 문화와 유교·불교·율령", "동아시아 국가 간 사절·유학생 교류", "농경 중심의 계절 의례", "아메리카 원주민의 마야 문자"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "고구려 장수왕이 수도를 평양으로 옮긴 뒤 추진한 정책의 핵심은?", opts: ["남진 정책과 한강 유역 확보", "해상 무역 포기", "귀족 회의 부활", "성곽 철거"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "백제 성왕이 국호를 남부여로 고치고 수도를 옮긴 곳은?", opts: ["사비(부여)", "한성", "웅진(공주)", "평양"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "신라 화랑도가 국가 인재 양성 기구로 개편된 시기의 왕은?", opts: ["진흥왕", "법흥왕", "선덕여왕", "신문왕"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "발해가 일본에 보낸 외교 문서에서 스스로를 칭한 표현은?", opts: ["고려 국왕", "백제 제후", "신라 신하", "당나라 속국"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "당나라가 주변 민족을 통제하기 위해 설치한 지방 지배 기구는?", opts: ["도독부와 도호부", "장원", "장군부", "주교구"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "원나라 지배기 유라시아 교역로가 안전해지면서 활발해진 교류는?", opts: ["동서 상인과 사신·여행가의 왕래", "대서양 횡단 무역", "남극 탐험", "철도 운송"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "명나라 시기 해상 무역과 은의 유입이 늘면서 발전한 분야는?", opts: ["수공업과 상업 도시 발달", "유목 생활로의 전환", "화폐 폐지", "성곽 파괴"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "서아시아의 오스만 제국이 동지중해와 발칸 반도까지 세력을 넓힌 시기는?", opts: ["14~16세기", "기원전 20세기", "1세기", "21세기"], ans: 0 },
+  { topic: "2. 동아시아·서아시아", q: "동아시아 여러 나라가 한자를 바탕으로 독자 문자를 만든 사례로 알맞은 것은?", opts: ["가나 문자와 훈민정음", "설형문자와 상형문자", "키릴 문자와 그리스 문자", "점자와 모스 부호"], ans: 0 },
+
+  /* 3. 유럽·아메리카 (40문제) */
+  { topic: "3. 유럽·아메리카", q: "서유럽 중세 사회에서 토지를 매개로 군주·봉건 영주·기사가 맺은 관계는?", opts: ["주종제", "공화제", "시민권제", "관료제"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "중세 서유럽 장원에서 농노가 영주에게 바친 부담으로 옳은 것은?", opts: ["부역과 지대 납부", "국회의원 선거권 행사", "해외 무역 관세 징수", "귀족 작위 수여"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "11세기 말 성지 예루살렘 탈환을 목표로 교황의 호소로 시작된 원정은?", opts: ["십자군 전쟁", "백년 전쟁", "30년 전쟁", "장미 전쟁"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "십자군 전쟁 이후 서유럽 사회에 나타난 변화로 알맞은 것은?", opts: ["상업과 도시 부활, 봉건 영주 약화", "도시 소멸과 화폐 폐지", "교황 권력의 절대화", "농노제의 완전한 강화"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1215년 영국 귀족들이 존 왕에게 강요해 왕권을 제한한 문서는?", opts: ["대헌장(마그나 카르타)", "권리 장전", "독립 선언서", "인권 선언"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "중세 유럽 도시에서 동업자 조합으로서 제품 품질과 가격을 규제한 단체는?", opts: ["길드", "의회", "수도원", "기사단"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "14~16세기 고대 그리스·로마 문화 부흥과 인간 중심 문화를 추구한 운동은?", opts: ["르네상스", "계몽사상 운동", "종교 개혁", "산업 혁명"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "르네상스 시기에 '모나리자'와 '최후의 만찬'을 남긴 예술가는?", opts: ["레오나르도 다 빈치", "고흐", "피카소", "모네"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "15세기 중엽 금속 활자 인쇄술을 개량해 책과 지식 보급에 기여한 인물은?", opts: ["구텐베르크", "갈릴레이", "뉴턴", "와트"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1517년 면죄부 판매를 비판하며 95개조 반박문을 발표한 종교 개혁가는?", opts: ["마르틴 루터", "볼테르", "루소", "로베스피에르"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "15세기 말~16세기 유럽인들이 신항로 개척에 나선 배경으로 옳은 것은?", opts: ["향신료와 금·은 확보, 직교역 추구", "아메리카 대륙의 포기", "항해술과 나침반의 소멸", "동방 무역의 완전 중단"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1492년 에스파냐의 지원을 받아 대서양을 건너 아메리카에 도달한 인물은?", opts: ["콜럼버스", "바스쿠 다 가마", "마젤란", "아메리고 베스푸치"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1498년 희망봉을 돌아 인도로 가는 항로를 개척한 포르투갈 항해가는?", opts: ["바스쿠 다 가마", "콜럼버스", "마젤란", "코르테스"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "인류 최초로 지구를 한 바퀴 도는 세계 일주 항해를 이끈 탐험대는?", opts: ["마젤란 원정대", "아폴로 11호", "비글호", "정화 함대"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "신항로 개척 이후 유럽과 아메리카 사이에 일어난 변화로 옳은 것은?", opts: ["작물·가축 교류, 원주민 문명 파괴와 은 유입", "아메리카 문명의 유럽 정복", "대서양 교역 중단", "인구 이동의 완전 차단"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "아메리카 대륙에서 독자 문명을 이룬 대표 문명권으로 알맞은 것은?", opts: ["마야·아스테카·잉카 문명", "메소포타미아·이집트 문명", "인더스·황허 문명", "그리스·로마 문명"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "안데스 산맥 일대에서 돌을 정교하게 다듬어 쌓고 도로망을 구축한 문명은?", opts: ["잉카 문명", "마야 문명", "아스테카 문명", "이집트 문명"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "17세기 영국에서 전제 왕권과 의회가 대립하며 일어난 혁명은?", opts: ["청교도 혁명과 명예혁명", "프랑스 혁명", "러시아 혁명", "신해혁명"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1689년 영국 명예혁명 이후 왕권을 제한하고 의회 주권을 확인한 문서는?", opts: ["권리 장전", "함무라비 법전", "12표법", "베르사유 조약"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "18세기 이성과 진보, 자유와 평등을 강조하며 절대왕정을 비판한 사상은?", opts: ["계몽사상", "신권설", "중상주의", "봉건주의"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "삼권 분립을 주장하며 입법·사법·행정의 견제와 균형을 강조한 사상가는?", opts: ["몽테스키외", "루소", "볼테르", "존 로크"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "국민 주권을 강조하며 '사회계약론'을 저술한 계몽사상가는?", opts: ["루소", "아우구스투스", "콘스탄티누스", "마르틴 루터"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "영국 식민지 13개 주가 '대표 없이는 과세 없다'며 일으킨 혁명은?", opts: ["미국 혁명", "명예혁명", "3월 혁명", "문화대혁명"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1776년 미국 식민지 대표들이 발표한 문서는?", opts: ["독립 선언서", "대헌장", "권리 장전", "마르세유가"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "1789년 7월 14일 바스티유 감옥 습격을 계기로 시작된 혁명은?", opts: ["프랑스 혁명", "미국 혁명", "청교도 혁명", "산업 혁명"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "프랑스 혁명기에 제헌 의회가 발표한 자유와 평등 원칙의 문서는?", opts: ["인간과 시민의 권리 선언", "함무라비 법전", "로마법 대전", "훈요 10조"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "프랑스 혁명 이후 권력을 잡고 유럽 대륙을 정복하며 법전을 편찬한 인물은?", opts: ["나폴레옹", "루이 14세", "크롬웰", "조지 워싱턴"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "18세기 중엽 영국에서 시작되어 기계와 동력 기관을 도입한 변화는?", opts: ["산업 혁명", "르네상스", "십자군 전쟁", "종교 개혁"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "증기기관을 개량해 공장제 기계 공업 발전에 크게 기여한 발명가는?", opts: ["제임스 와트", "구텐베르크", "콜럼버스", "마젤란"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "산업 혁명 이후 자본가 계급과 함께 등장해 노동 조건 개선을 요구한 계층은?", opts: ["노동자 계급", "장원 농노", "봉건 기사", "성직자"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "19세기 초 에스파냐·포르투갈의 지배에서 벗어나 독립한 지역은?", opts: ["라틴 아메리카", "북극권", "발칸 반도", "서유럽 섬나라"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "중세 유럽에서 가톨릭 교회의 관행 개혁을 요구하며 여러 개혁파가 등장한 이유는?", opts: ["면죄부 판매와 성직자 세속화 비판", "과학 실험의 금지", "도시 상업의 소멸", "화폐 사용의 금지"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "가톨릭 교회가 자체 개혁과 선교 활동을 강화하며 대응한 움직임은?", opts: ["가톨릭 개혁(반종교개혁)", "산업 혁명", "봉건제 복귀", "신항로 폐쇄"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "프랑스 절대왕정의 대표적 군주로 '짐이 곧 국가다'라고 말한 왕은?", opts: ["루이 14세", "루이 16세", "찰스 1세", "존 왕"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "미국 혁명 이후 성문 헌법을 제정하고 연방 공화국 체제를 수립한 배경은?", opts: ["식민지 자치 경험과 계몽사상의 영향", "중세 장원제의 계승", "전제 군주제의 강화", "봉건 영주제의 부활"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "공장제 기계 공업의 확산이 가져온 경제·사회적 변화로 알맞은 것은?", opts: ["대량 생산과 도시 인구 증가", "수공업 길드의 독점 강화", "농업 인구 비중의 급증", "화폐 경제의 소멸"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "마야 문명에서 발달한 분야로 알맞은 것은?", opts: ["천문 관측과 달력, 상형문자", "철기 덩이쇠 화폐", "인쇄술과 나침반", "비단길 대상 무역"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "아스테카 문명의 중심지가 자리 잡았던 지역은?", opts: ["멕시코 고원 일대", "안데스 산맥", "나일강 하류", "티그리스강 상류"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "잉카 제국에서 행정과 기록을 위해 매듭을 묶어 사용한 도구는?", opts: ["키푸", "파피루스", "갑골", "목판"], ans: 0 },
+  { topic: "3. 유럽·아메리카", q: "18세기 이후 자유주의와 민족주의 확산이 유럽 정치에 미친 영향은?", opts: ["헌법 제정과 국민 국가 형성 움직임 확대", "절대 왕정의 영구화", "중세 기사도의 부활", "봉건 영주 영토 확장"], ans: 0 },
+
+  /* 4. 조선과 세계의 변화 (40문제) */
+  { topic: "4. 조선과 세계의 변화", q: "1392년 위화도 회군 이후 실권을 잡은 이성계가 건국한 왕조는?", opts: ["조선", "고려", "발해", "대한제국"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 건국 초기 성리학을 통치 이념으로 삼고 한양 천도와 제도 정비를 주도한 인물은?", opts: ["정도전", "정몽주", "이황", "이이"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 세종이 백성이 쉽게 글자를 익히도록 창제한 문자는?", opts: ["훈민정음", "이두", "향찰", "구결"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 세종 때 과학 기술 발전의 사례로 알맞은 것은?", opts: ["자격루·앙부일구·측우기 제작", "비파형 동검·고인돌 제작", "팔만대장경 조판", "상평통보 폐지"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 세조 때 편찬을 시작해 성종 때 완성한 조선의 기본 법전은?", opts: ["경국대전", "대전회통", "속대전", "삼국사기"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 중기 성리학이 발전하며 도산서원을 세우고 이기론을 심화한 학자는?", opts: ["이황", "정도전", "김정호", "전봉준"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "1592년 일본이 조선을 침략해 일어난 7년 전쟁은?", opts: ["임진왜란", "병자호란", "정묘호란", "청일 전쟁"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "임진왜란 때 이순신이 학익진 전법으로 왜군 수군을 크게 무찌른 승리는?", opts: ["한산도 대첩", "살수대첩", "귀주대첩", "봉오동 전투"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "1636년 청나라가 침입했을 때 인조가 항전하다 항복한 전쟁은?", opts: ["병자호란", "임진왜란", "정묘호란", "병인양요"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 각 고장의 특산물 대신 쌀·베·동전으로 세금을 내게 한 제도는?", opts: ["대동법", "균역법", "과전법", "공법"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 영조 때 농민의 군포 부담을 1년에 1필로 줄여 준 제도는?", opts: ["균역법", "대동법", "호패법", "노비종모법"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 영조와 정조가 붕당 간의 대립을 완화하고 왕권을 강화하기 위해 펼친 정책은?", opts: ["탕평책", "쇄국 정책", "위정척사 운동", "헌정 연구회 운동"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 실학자들이 강조한 태도로 알맞은 것은?", opts: ["실생활과 사회 개혁에 도움이 되는 실용적 학문", "현실과 떨어진 공리공론", "신분 차별의 절대 유지", "대외 교류의 완전 차단"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "정약용이 수원 화성 축성 때 무거운 돌을 들어 올리기 위해 만든 기구는?", opts: ["거중기", "측우기", "자격루", "혼천의"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "김정호가 전국의 산줄기와 물길, 도로를 정밀하게 조사해 만든 지도는?", opts: ["대동여지도", "혼일강리역대국도지도", "천상열차분야지도", "동국지도"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 서민 문화가 발달하면서 나타난 특징으로 알맞은 것은?", opts: ["한글 소설, 판소리, 탈춤, 민화의 유행", "귀족 전용 한시만 창작", "서민의 문학·예술 활동 금지", "상업 활동의 전면 금지"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "19세기 서구 열강과 일본이 제국주의로 나아가며 나타난 현상은?", opts: ["식민지 확보와 시장·자원 쟁탈 경쟁", "제국주의 침략의 자발적 중단", "모든 나라의 완전한 평등 실현", "해상 무역과 교통의 소멸"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "영국이 청나라에 아편을 수출하면서 일어난 전쟁은?", opts: ["아편 전쟁", "십자군 전쟁", "포에니 전쟁", "백년 전쟁"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "1853년 미국 페리 제독의 함대가 개항을 요구하며 찾아간 나라는?", opts: ["일본", "조선", "인도", "이집트"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "19세기 중반 조선에서 흥선 대원군이 왕권 강화와 민생 안정을 위해 추진한 정책은?", opts: ["서원 철폐·호포제 실시·통상 거부", "화폐 폐지와 성곽 철거", "만민공동회 개최", "독립신문 창간"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "1866년 프랑스 함대가 강화도를 침략했을 때 항전한 사건은?", opts: ["병인양요", "신미양요", "운요호 사건", "임오군란"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "1871년 미국 함대가 강화도를 공격했을 때 광성보에서 맞선 사건은?", opts: ["신미양요", "병인양요", "갑신정변", "을미사변"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "흥선 대원군이 서양 세력의 침략에 맞서 통상 거부 의지를 밝히기 위해 세운 비석은?", opts: ["척화비", "광개토대왕릉비", "무령왕릉 지석", "진흥왕 순수비"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 모내기법이 확산되면서 나타난 농업 변화는?", opts: ["이모작 가능과 벼농사 생산력 향상", "휴경지 증가와 수확량 감소", "밭농사만 가능해짐", "농기구의 퇴보"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 상품 화폐 경제가 발달하면서 활발해진 장시는?", opts: ["보부상이 오가는 정기 장시", "국영 상점만 운영", "화폐 사용 금지", "지방 시장 폐쇄"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 신분제 동요의 모습으로 알맞은 것은?", opts: ["납속·공명첩 등으로 신분 상승 시도 증가", "노비제도가 더욱 엄격해짐", "양반과 상민의 완전한 단절", "과거 응시 자격의 완전 폐지"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "임진왜란 당시 관군과 함께 의병이 활약할 수 있었던 배경으로 옳은 것은?", opts: ["향토를 지키려는 백성과 사림의 자발적 참여", "외세의 지원군 파병", "평화 조약 체결", "무기 사용 금지"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 정조가 왕실 도서관이자 정책 연구 기구로 설치한 곳은?", opts: ["규장각", "집현전", "비변사", "도감"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "청나라가 아편 전쟁 패배 이후 맺은 불평등 조약으로 홍콩을 할양한 조약은?", opts: ["난징 조약", "하관 조약", "시모노세키 조약", "포츠담 선언"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "19세기 중반 중국에서 농민들이 청 왕조 타도와 토지 균등을 외치며 일으킨 운동은?", opts: ["태평천국 운동", "명예혁명", "3·1 운동", "6월 민주 항쟁"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "1868년 일본에서 막부 체제를 무너뜨리고 천황 중심의 근대화를 추진한 변화는?", opts: ["메이지 유신", "가마쿠라 개창", "간토 대지진", "쇼와 유신"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "서구 열강이 아시아·아프리카를 침략할 때 내세운 논리로 알맞은 것은?", opts: ["문명 개화와 시장·자원 확보", "평등한 상호 주권 존중", "식민지 독립 지원", "자국 영토 축소"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 실학 중 상공업 진흥과 청의 문물 수용을 강조한 학풍은?", opts: ["중상학파(북학파)", "위정척사파", "양명학파", "훈고학파"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 농촌 사회의 변화를 담은 실학 저술로 알맞은 것은?", opts: ["목민심서·경세유표", "삼국사기", "훈민정음 해례본", "동의보감"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 의학 백과사전으로 허준이 편찬한 의서는?", opts: ["동의보감", "향약집성방", "의방유취", "본초강목"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 수원 화성 축성에 활용된 건축·기술적 특징으로 옳은 것은?", opts: ["거중기와 녹로 등 과학 기구와 벽돌·석재 병용", "청동기 무기만 사용", "나침반 항해술 적용", "증기기관차 운행"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 서민들이 즐긴 풍자적 문학·공연 양식으로 알맞은 것은?", opts: ["판소리와 탈춤", "궁중 의례 전용 아악", "귀족 향연용 시조만 창작", "외국어 공연"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "청나라 말기 서양의 과학과 기술을 도입해 부국강병을 꾀한 운동은?", opts: ["양무운동", "메이지 유신", "대동법", "균역법"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "19세기 후반 아시아 여러 나라가 서구 열강의 압력 속에서 겪은 공통 과제는?", opts: ["주권 수호와 근대화 개혁 추진", "식민지 지배의 자발적 수용", "근대 교육의 전면 폐지", "외교 관계의 완전 단절"], ans: 0 },
+  { topic: "4. 조선과 세계의 변화", q: "조선 후기 사상계에서 성리학 일변도를 벗어나 새로운 시각을 제시한 흐름은?", opts: ["실학의 대두", "고인돌 축조 부활", "불교 공인 논쟁", "상형문자 도입"], ans: 0 },
+
+  /* 5. 근현대사의 흐름 (40문제) */
+  { topic: "5. 근현대사의 흐름", q: "1876년 일본과 맺은 우리나라 최초의 근대적 조약은?", opts: ["강화도 조약", "을사늑약", "한일 병합 조약", "조미 수호 통상 조약"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "강화도 조약의 불평등한 내용으로 옳은 것은?", opts: ["치외 법권 인정과 부산 등 세 항구 개항", "일본의 관세 부과권 인정", "한국의 치외 법권 확보", "일본군의 영구 주둔 금지"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1882년 구식 군인에 대한 차별 대우와 개화 정책 불만으로 일어난 사건은?", opts: ["임오군란", "갑신정변", "동학농민운동", "아관파천"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1884년 김옥균 등 급진 개화파가 근대 국가 수립을 목표로 일으킨 정변은?", opts: ["갑신정변", "임오군란", "을미사변", "정미7조약"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1894년 전봉준 등을 중심으로 반봉건·반외세를 내걸고 일어난 농민 운동은?", opts: ["동학농민운동", "3·1 운동", "6·10 만세 운동", "광주 학생 항일 운동"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1896년 서재필 등이 창간하여 자주독립과 민권 의식을 확산시킨 신문은?", opts: ["독립신문", "한성순보", "황성신문", "제국신문"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1896년 독립협회가 자주 국권과 자유 민권, 개혁을 요구하며 연 대중 집회는?", opts: ["만민공동회", "화백 회의", "도병마사", "비변사"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1897년 고종이 황제로 즉위하고 자주독립 국가임을 선포하며 세운 국호는?", opts: ["대한제국", "고려", "발해", "조선"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "대한제국이 근대적 토지 소유권 확인과 근대화를 위해 추진한 개혁은?", opts: ["광무개혁", "갑오개혁", "탕평책", "균역법"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1905년 일제가 대한제국의 외교권을 빼앗기 위해 강제로 체결한 조약은?", opts: ["을사늑약", "강화도 조약", "정미7조약", "한일 의정서"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1907년 고종이 을사늑약의 부당함을 알리기 위해 네덜란드에 파견한 사절단은?", opts: ["헤이그 특사", "보빙사", "영선사", "수신사"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "일제의 침략에 맞서 전국 각지에서 양반 유생과 평민이 일어나 싸운 무장 투쟁은?", opts: ["항일 의병 전쟁", "삼별초 항쟁", "홍경래의 난", "묘청의 난"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1907년 나라의 빚을 갚아 국권을 지키자며 시작된 국민 운동은?", opts: ["국채 보상 운동", "물산 장려 운동", "브나로드 운동", "문맹 퇴치 운동"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1909년 하얼빈 역에서 침략의 원흉 이토 히로부미를 처단한 독립운동가는?", opts: ["안중근", "윤봉길", "이봉창", "김좌진"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1919년 3월 1일 전국에서 일제의 식민 지배에 맞서 일어난 거족적 독립 운동은?", opts: ["3·1 운동", "4·19 혁명", "5·18 민주화 운동", "6월 민주 항쟁"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "3·1 운동을 계기로 1919년 수립된 민주공화제 기반의 독립운동 기구는?", opts: ["대한민국 임시정부", "신간회", "독립협회", "의열단"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1920년 만주 봉오동에서 대한독립군 등이 일본군을 크게 물리친 전투는?", opts: ["봉오동 전투", "살수대첩", "귀주대첩", "한산도 대첩"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1920년 김좌진 장군이 이끈 북로군정서와 독립군 연합 부대가 거둔 승리는?", opts: ["청산리 대첩", "봉오동 전투", "진포 해전", "행주대첩"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1927년 민족주의 계열과 사회주의 계열이 협력해 창립한 항일 단체는?", opts: ["신간회", "한인애국단", "흥사단", "조선어학회"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1932년 상하이 훙커우 공원에서 의거를 펼쳐 항일 투쟁을 고취한 인물은?", opts: ["윤봉길", "안중근", "홍범도", "서재필"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "대한민국 임시정부가 창설한 정규 독립군 부대로 국내 진공 작전을 준비한 군대는?", opts: ["한국광복군", "훈련도감", "별무반", "삼별초"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1945년 8월 15일 제2차 세계대전 종전과 함께 우리가 일제로부터 주권을 되찾은 날은?", opts: ["광복", "개천절", "제헌절", "한글날"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1948년 7월 17일 대한민국 헌법이 제정·공포된 날을 기념하는 국경일은?", opts: ["제헌절", "광복절", "삼일절", "개천절"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1950년 6월 25일 발발해 한반도에 큰 피해와 분단을 고착화한 전쟁은?", opts: ["6·25 전쟁", "임진왜란", "병자호란", "아편 전쟁"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1960년 4월 19일 부정선거에 항거해 학생과 시민이 일으킨 민주주의 운동은?", opts: ["4·19 혁명", "3·1 운동", "갑신정변", "동학농민운동"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1980년 5월 신군부의 비상계엄 확대와 폭력 진압에 맞서 시민들이 싸운 운동은?", opts: ["5·18 민주화 운동", "4·19 혁명", "국채 보상 운동", "물산 장려 운동"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1987년 6월 직선제 개헌과 민주화를 요구하며 전국적으로 벌어진 항쟁은?", opts: ["6월 민주 항쟁", "3·1 운동", "임오군란", "갑신정변"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1914년 사라예보 사건을 계기로 유럽 열강 간 갈등이 폭발한 전쟁은?", opts: ["제1차 세계대전", "제2차 세계대전", "포에니 전쟁", "백년 전쟁"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1917년 러시아에서 혁명을 일으켜 세계 최초의 사회주의 국가를 세운 세력은?", opts: ["볼셰비키(레닌)", "메이지 정부", "청 왕조", "오스만 제국"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1929년 미국 뉴욕 증시 폭락에서 시작되어 전 세계로 확산된 경제 위기는?", opts: ["세계 대공황", "르네상스", "신항로 개척", "종교 개혁"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "제2차 세계대전 이후 국제 평화와 안전, 협력을 위해 1945년에 창설된 기구는?", opts: ["국제연합(UN)", "국제연맹", "삼국 동맹", "코민테른"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "제2차 세계대전 이후 미국과 소련을 중심으로 대립한 체제 갈등 시기를 무엇이라 하는가?", opts: ["냉전 체제", "봉건 시대", "헬레니즘 시대", "중세 장원 시대"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1989년 동서 냉전 분단의 상징이 무너지며 독일 통일의 계기가 된 사건은?", opts: ["베를린 장벽 붕괴", "바스티유 감옥 습격", "루비콘강 도하", "명량 해전"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1920년대 우리말과 역사를 지키고 민족 문화를 보존하려 한 활동으로 알맞은 것은?", opts: ["조선어 연구회·한글 맞춤법 통일안·역사 연구", "식민지 교육 정책 찬양", "우리말 사용 금지", "민족 사료 폐기"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1920년대 '내 살림 내 것으로'를 내걸고 국산품 애용을 호소한 운동은?", opts: ["물산 장려 운동", "국채 보상 운동", "만민공동회", "영선사 파견"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "일제 강점기 농촌 계몽과 문맹 퇴치를 위해 학생·청년들이 나선 운동은?", opts: ["브나로드 운동", "화백 회의", "정방 설치", "호포제 실시"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "1929년 광주에서 한일 학생 간 차별과 충돌을 계기로 전국으로 확산된 운동은?", opts: ["광주 학생 항일 운동", "4·19 혁명", "6월 민주 항쟁", "임오군란"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "일제 강점기 일제가 한반도 인적·물적 자원을 전쟁에 동원하기 위해 펼친 정책은?", opts: ["병참 기지화 정책과 황민화 정책", "완전한 자치권 부여", "군대 철수와 배상금 지급", "민족 문화 장려"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "제2차 세계대전 종전 후 식민지였던 아시아·아프리카 여러 나라가 독립한 흐름은?", opts: ["식민지 독립과 신생 독립국 등장", "제국주의 식민지 확대", "봉건 영주제 부활", "신항로 개척 시작"], ans: 0 },
+  { topic: "5. 근현대사의 흐름", q: "오늘날 세계 여러 나라가 경제·문화·정보 통신으로 긴밀히 연결된 현상을 무엇이라 하는가?", opts: ["세계화", "쇄국 정책", "장원 경제", "신분 제국"], ans: 0 }
+];
+
+function getRelicTotals(relics) {
+  return relics.reduce(function (acc, r) {
+    acc.atkPct += r.atkPct || 0;
+    acc.defPct += r.defPct || 0;
+    acc.hpPct += r.hpPct || 0;
+    acc.spdPct += r.spdPct || 0;
+    acc.healTurnPct += r.healTurnPct || 0;
+    acc.drainBonus += r.drainBonus || 0;
+    acc.pierceBonus += r.pierceBonus || 0;
+    acc.critAmp += r.critAmp || 0;
+    return acc;
+  }, {
+    atkPct: 0, defPct: 0, hpPct: 0, spdPct: 0,
+    healTurnPct: 0, drainBonus: 0, pierceBonus: 0, critAmp: 0
+  });
+}
+
+function calcStats(base, lv, relics, hpScale, isEnemy, floor) {
+  if (!relics) relics = [];
+  if (hpScale === undefined) hpScale = 1;
+  if (isEnemy === undefined) isEnemy = false;
+  if (floor === undefined) floor = 1;
+
+  const bonus = getRelicTotals(relics);
+  const enemyGrowth = isEnemy ? 1 + (floor - 1) * 0.017 : 1.14;
+  const rawMaxHp = (88 + (lv - 1) * (isEnemy ? 14 : 15)) * base.hpM * hpScale * enemyGrowth;
+  const rawAtk = (18 + (lv - 1) * (isEnemy ? 4.1 : 4.5)) * base.atkM * enemyGrowth;
+  const rawDef = (11 + (lv - 1) * (isEnemy ? 2.9 : 3.2)) * base.defM * enemyGrowth;
+  const rawSpd = (12 + (lv - 1) * (isEnemy ? 2.4 : 2.5)) * base.spdM;
+
+  return {
+    maxHp: Math.round(rawMaxHp * (1 + bonus.hpPct)),
+    atk: Math.round(rawAtk * (1 + bonus.atkPct)),
+    def: Math.round(rawDef * (1 + bonus.defPct)),
+    spd: Math.round(rawSpd * (1 + bonus.spdPct))
+  };
+}
+
+function makeInstance(base, lv, relics, hpScale, isEnemy, floor) {
+  const st = calcStats(base, lv, relics, hpScale, isEnemy, floor);
+  return Object.assign({}, base, {
+    lv: lv,
+    exp: 0,
+    guardBuff: false,
+    counterReady: false,
+    armorBroken: false,
+    status: null
+  }, st, {
+    hp: st.maxHp
+  });
+}
+
+function refreshPlayerStatsKeepRatio(charObj, relics) {
+  const ratio = charObj.maxHp > 0 ? charObj.hp / charObj.maxHp : 1;
+  const st = calcStats(charObj, charObj.lv, relics, 1, false, 1);
+  charObj.maxHp = st.maxHp;
+  charObj.atk = st.atk;
+  charObj.def = st.def;
+  charObj.spd = st.spd;
+  charObj.hp = charObj.hp <= 0 ? 0 : Math.max(1, Math.min(st.maxHp, Math.round(st.maxHp * ratio)));
+}
+
+function getEraMultiplier(atkEra, defEra) {
+  if (atkEra === "고대" && defEra === "중세") return 2.0;
+  if (atkEra === "중세" && defEra === "근대") return 2.0;
+  if (atkEra === "근대" && defEra === "현대") return 2.0;
+  if (atkEra === "현대" && defEra === "고대") return 2.0;
+
+  if (atkEra === "중세" && defEra === "고대") return 0.35;
+  if (atkEra === "근대" && defEra === "중세") return 0.35;
+  if (atkEra === "현대" && defEra === "근대") return 0.35;
+  if (atkEra === "고대" && defEra === "현대") return 0.35;
+  return 1.0;
+}
+
+function getJobMultiplier(atkJob, defJob) {
+  if (atkJob === "과학자") return 2.0;
+  const strongPairs = [
+    ["반역가", "리더"],
+    ["리더", "조력자"],
+    ["철학자", "무인"],
+    ["공학자", "과학자"],
+    ["무인", "철학자"]
+  ];
+  for (let i = 0; i < strongPairs.length; i++) {
+    const a = strongPairs[i][0];
+    const d = strongPairs[i][1];
+    if (atkJob === a && defJob === d) return 2.0;
+    if (atkJob === d && defJob === a) return 0.35;
+  }
+  return 1.0;
+}
+
+function getSkillMultiplier(attacker, defender, skill) {
+  if (skill.type === "era") return getEraMultiplier(attacker.era, defender.era);
+  if (skill.type === "job") return getJobMultiplier(attacker.job, defender.job);
+  return 1.0;
+}
+
+function getHistoricalSkinTone(charObj) {
+  const name = charObj.name || "";
+  const koreanNames = new Set([
+    "세종", "주몽", "최무선", "장영실", "이순신", "진흥왕", "을지문덕",
+    "장보고", "강감찬", "서희", "이성계", "정도전", "신사임당", "허준",
+    "김정호", "홍길동", "전봉준", "안중근", "유관순", "김구", "김부식", "문익점"
+  ]);
+  const eastAsianNames = new Set(["공자", "진시황", "관우", "정화"]);
+  const deepToneNames = new Set(["넬슨 만델라", "마틴 루터 킹", "제인 구달", "클레오파트라"]);
+  const southWestToneNames = new Set(["살라딘", "이븐 시나", "알 콰리즈미", "마하트마 간디", "말랄라 유사프자이", "이븐 바투타", "함무라비", "아소카"]);
+
+  if (koreanNames.has(name) || eastAsianNames.has(name)) return "#f5cfa8";
+  if (deepToneNames.has(name)) return "#7c4a2d";
+  if (southWestToneNames.has(name)) return "#c99263";
+  return "#f0c39b";
+}
+
+function drawHDPortrait(canvas, charObj) {
+  if (!canvas || !charObj) return;
+  const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+  const gridSize = 24;
+  const px = Math.floor(canvas.width / gridSize);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const id = charObj.id || 0;
+  const outfit = charObj.outfit || "goryeo_scholar";
+  const skin = getHistoricalSkinTone(charObj);
+  const hairColor = (charObj.name === "김부식" || charObj.name === "강감찬" || charObj.name === "갈릴레오 갈릴레이")
+    ? "#334155" : "#1c1917";
+
+  const bgPalette = ["#20283d", "#292136", "#1a2f3a", "#31281d"];
+  ctx.fillStyle = bgPalette[id % bgPalette.length];
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  function p(x, y, color, w, h) {
+    if (w === undefined) w = 1;
+    if (h === undefined) h = 1;
+    ctx.fillStyle = color;
+    ctx.fillRect(x * px, y * px, w * px, h * px);
+  }
+
+  let robeColor = "#334155";
+  let trimColor = "#eab308";
+
+  if (outfit === "goryeo_scholar") {
+    robeColor = charObj.name === "김부식" ? "#1e3a8a" : "#374151";
+    trimColor = "#d97706";
+  } else if (outfit === "joseon_king") {
+    robeColor = "#b91c1c";
+    trimColor = "#facc15";
+  } else if (outfit === "roman_toga") {
+    robeColor = "#f8fafc";
+    trimColor = "#991b1b";
+  } else if (outfit === "greek_sage") {
+    robeColor = "#e2e8f0";
+    trimColor = "#0f766e";
+  } else if (outfit === "periwig_scholar") {
+    robeColor = "#27272a";
+    trimColor = "#cbd5e1";
+  } else if (outfit === "armor_knight") {
+    robeColor = charObj.name === "이순신" ? "#1e3a8a" : "#64748b";
+    trimColor = "#facc15";
+  } else if (outfit === "steppe_khan") {
+    robeColor = "#78350f";
+    trimColor = "#f59e0b";
+  } else if (outfit === "modern_suit") {
+    robeColor = "#1e293b";
+    trimColor = "#38bdf8";
+  }
+
+  if (outfit === "joseon_king") {
+    p(8, 5, "#18181b", 8, 2);
+    p(6, 6, "#18181b", 2, 1);
+    p(16, 6, "#18181b", 2, 1);
+    p(11, 5, trimColor, 2, 1);
+  } else if (outfit === "goryeo_scholar") {
+    p(8, 5, "#111827", 8, 2);
+    p(6, 5, "#111827", 2, 2);
+    p(16, 5, "#111827", 2, 2);
+    p(10, 5, trimColor, 4, 1);
+  } else if (outfit === "roman_toga") {
+    p(8, 5, "#4d7c0f", 8, 1);
+    p(7, 6, "#84cc16", 10, 1);
+  } else if (outfit === "periwig_scholar") {
+    p(7, 5, "#d6d3d1", 10, 3);
+    p(6, 7, "#d6d3d1", 2, 5);
+    p(16, 7, "#d6d3d1", 2, 5);
+  } else if (outfit === "armor_knight") {
+    p(8, 4, "#94a3b8", 8, 2);
+    p(7, 6, "#cbd5e1", 10, 2);
+    p(11, 3, trimColor, 2, 2);
+  } else if (outfit === "steppe_khan") {
+    p(8, 5, "#451a03", 8, 2);
+    p(7, 7, "#78350f", 10, 1);
+    p(11, 5, trimColor, 2, 2);
+  } else if (outfit === "greek_sage") {
+    p(8, 6, hairColor, 8, 1);
+  }
+
+  p(7, 8, skin, 10, 8);
+  p(6, 10, skin, 1, 3);
+  p(17, 10, skin, 1, 3);
+  p(8, 10, hairColor, 3, 1);
+  p(13, 10, hairColor, 3, 1);
+  p(9, 11, "#111827", 1, 1);
+  p(14, 11, "#111827", 1, 1);
+  p(11, 13, "#d99b78", 2, 1);
+
+  if (outfit === "goryeo_scholar" || outfit === "joseon_king" || outfit === "greek_sage") {
+    p(9, 14, hairColor, 1, 2);
+    p(14, 14, hairColor, 1, 2);
+    p(10, 15, hairColor, 4, 2);
+  }
+
+  p(4, 17, robeColor, 16, 7);
+  p(10, 17, trimColor, 4, 7);
+}
+
+let orbitRafId = null;
+let orbitStartTime = null;
+
+function updateOrbitAnimation(now) {
+  if (!orbitStartTime) orbitStartTime = now;
+  const elapsedSec = (now - orbitStartTime) / 1000;
+  const angleDeg = (elapsedSec * 20) % 360;
+  const container = document.getElementById("orbitCharsContainer");
+  if (container) {
+    container.style.setProperty("--orbit-angle", angleDeg + "deg");
+  }
+  orbitRafId = requestAnimationFrame(updateOrbitAnimation);
+}
+
+function initOrbitingCharacters() {
+  const container = document.getElementById("orbitCharsContainer");
+  if (!container) return;
+  container.innerHTML = "";
+  const featuredNames = ["세종", "이순신", "소크라테스", "아인슈타인", "잔 다르크", "장영실"];
+  featuredNames.forEach(function (name, i) {
+    const ch = CHARACTERS.find(function (c) { return c.name === name; }) || CHARACTERS[0];
+    const item = document.createElement("div");
+    item.className = "orbit-item";
+    item.style.setProperty("--base-deg", (i * 60) + "deg");
+    const cv = document.createElement("canvas");
+    cv.width = 120;
+    cv.height = 120;
+    drawHDPortrait(cv, ch);
+    item.appendChild(cv);
+    container.appendChild(item);
+  });
+  if (!orbitRafId) {
+    orbitRafId = requestAnimationFrame(updateOrbitAnimation);
+  }
+}
+
+function buildBstGridHtml(unit) {
+  const bars = [
+    { k: "공격", v: unit.atkM, color: "#f87171" },
+    { k: "방어", v: unit.defM, color: "#60a5fa" },
+    { k: "체력", v: unit.hpM, color: "#4ade80" },
+    { k: "속도", v: unit.spdM, color: "#facc15" }
+  ];
+  return bars.map(function (b) {
+    const pct = Math.max(20, Math.min(100, Math.round(((b.v - 0.9) / 0.42) * 100)));
+    return (
+      '<div class="bst-row">' +
+      '<span class="bst-label">' + b.k + "</span>" +
+      '<div class="bst-track"><div class="bst-fill" style="width:' + pct + "%;background:" + b.color + ';"></div></div>' +
+      '<span style="font-size:10px;color:#e2e8f0;">' + b.v.toFixed(2) + "</span>" +
+      "</div>"
+    );
+  }).join("");
+}
+
+function buildMeritHtml(unit) {
+  const stIcon = (STATUS_META[unit.statusType] && STATUS_META[unit.statusType].icon) || "";
+  return '<span class="merit-pill">★ ' + unit.skills[2].style + " · " + stIcon + unit.statusType + '</span> <span class="fmeta" style="display:inline;margin-left:4px;">' + unit.meritDesc + "</span>";
+}
+
+const KIM_BUSIK_ID = CHARACTERS.findIndex(function (c) { return c.name === "김부식"; });
+
+const state = {
+  selectedStarterId: 0,
+  floor: 1,
+  streak: 0,
+  roster: [],
+  activeIndex: 0,
+  enemy: null,
+  relics: [],
+  busy: false,
+  gameOver: false,
+  quoteTimer: null,
+  achTimer: null,
+  calloutTimer: null,
+  achievements: new Set(),
+  pendingChestFloor: null,
+  quiz: {
+    active: false,
+    score: 0,
+    hearts: 3,
+    timeLeft: 4.0,
+    deadline: 0,
+    intervalId: null,
+    currentQ: null,
+    usedQuestions: new Set()
+  },
+  stats: {
+    rebelKillLeader: 0, rebelWins: 0, leaderKillRebel: 0,
+    warriorKillPhil: 0, philKillWarrior: 0, engKillSci: 0, sciWins: 0,
+    superEffHits: 0, multiHits: 0, drainUses: 0, pierceHits: 0,
+    guardUses: 0, burstHits: 0, recoilHits: 0, hasteHits: 0, scoutSuccesses: 0
+  }
+};
+
+function hideAllMainScreens() {
+  document.getElementById("titleScreen").classList.add("hidden");
+  document.getElementById("modeSelectScreen").classList.add("hidden");
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("gameScreen").classList.add("hidden");
+}
+
+function goToTitleScreen() {
+  stopQuizTimer();
+  hideAllMainScreens();
+  document.getElementById("titleScreen").classList.remove("hidden");
+  document.getElementById("floorBadge").textContent = "FLOOR 0 / 50";
+  document.getElementById("statusSub").textContent = "화면을 터치해 시작하세요";
+}
+
+function goToModeSelectScreen() {
+  stopQuizTimer();
+  hideAllMainScreens();
+  document.getElementById("modeSelectScreen").classList.remove("hidden");
+  document.getElementById("floorBadge").textContent = "FLOOR 0 / 50";
+  document.getElementById("statusSub").textContent = "탑 등반 또는 비상 역사 퀴즈를 고르세요";
+}
+
+function addLog(msg) {
+  const el = document.getElementById("battleLog");
+  const div = document.createElement("div");
+  div.textContent = msg;
+  el.appendChild(div);
+  el.scrollTop = el.scrollHeight;
+}
+
+function showCenterSkillCallout(skillName, subText, accentColor) {
+  if (!accentColor) accentColor = "#38bdf8";
+  const box = document.getElementById("skillCallout");
+  const mainEl = document.getElementById("calloutMain");
+  const subEl = document.getElementById("calloutSub");
+
+  mainEl.textContent = "💥 " + skillName + "!";
+  subEl.textContent = subText;
+  box.style.borderColor = accentColor;
+  box.style.boxShadow = "0 0 28px " + accentColor + "99";
+
+  box.classList.remove("pop");
+  void box.offsetWidth;
+  box.classList.add("pop");
+
+  if (state.calloutTimer) clearTimeout(state.calloutTimer);
+  state.calloutTimer = setTimeout(function () {
+    box.classList.remove("pop");
+  }, 980);
+}
+
+function showAchievementBanner(label) {
+  const banner = document.getElementById("achBanner");
+  banner.textContent = "🏆 [" + label + "] 업적달성!";
+  banner.classList.add("show");
+  addLog("🏆 [" + label + "] 업적달성!");
+  if (state.achTimer) clearTimeout(state.achTimer);
+  state.achTimer = setTimeout(function () {
+    banner.classList.remove("show");
+  }, 2100);
+}
+
+function unlockAchievement(id, label) {
+  if (state.achievements.has(id)) return;
+  state.achievements.add(id);
+  showAchievementBanner(label);
+}
+
+function checkAchievements() {
+  const s = state.stats;
+  if (s.rebelKillLeader >= 5) unlockAchievement("rebel_kill_leader_5", "반역가 - 리더 5명 처치");
+  if (s.rebelWins >= 10) unlockAchievement("rebel_kill_10", "반역가 누적 10승 달성");
+  if (s.leaderKillRebel >= 5) unlockAchievement("leader_kill_rebel_5", "리더 - 반역가 5명 처치");
+  if (s.warriorKillPhil >= 5) unlockAchievement("warrior_kill_phil_5", "무인 - 철학자 5명 처치");
+  if (s.philKillWarrior >= 5) unlockAchievement("phil_kill_warrior_5", "철학자 - 무인 5명 처치");
+  if (s.engKillSci >= 5) unlockAchievement("eng_kill_sci_5", "공학자 - 과학자 5명 처치");
+  if (s.sciWins >= 10) unlockAchievement("sci_kill_10", "과학자 - 전 직업 상성 10승 달성");
+  if (s.superEffHits >= 15) unlockAchievement("supereff_15", "상성 2배 일격 15회 적중");
+  if (s.multiHits >= 8) unlockAchievement("multi_hit_8", "2연타 공격 8회 발동");
+  if (s.drainUses >= 8) unlockAchievement("drain_heal_8", "흡혈 회복 8회 발동");
+  if (s.pierceHits >= 8) unlockAchievement("pierce_hit_8", "방어관통 공격 8회 적중");
+  if (s.guardUses >= 6) unlockAchievement("guard_use_6", "철벽수호 태세 6회 발동");
+  if (s.burstHits >= 8) unlockAchievement("burst_hit_8", "필살일격 8회 적중");
+  if (s.recoilHits >= 5) unlockAchievement("recoil_hit_5", "반동폭격 5회 감행");
+  if (s.hasteHits >= 6) unlockAchievement("haste_hit_6", "신속연격 추가타 6회 적중");
+  if (s.scoutSuccesses >= 3) unlockAchievement("scout_success_3", "스카웃(25%) 3회 성공");
+  if (s.scoutSuccesses >= 7) unlockAchievement("scout_success_7", "스카웃(25%) 7회 성공");
+  if (state.roster.length >= 6) unlockAchievement("roster_6", "동료 6명 풀파티 달성");
+  if (state.relics.length >= 5) unlockAchievement("relic_5", "유물 5개 수집");
+  if (state.relics.length >= 12) unlockAchievement("relic_12", "유물 12개 수집");
+  if (state.relics.length >= 20) unlockAchievement("relic_20", "유물 20개 만땅 달성");
+  if (state.floor >= 10) unlockAchievement("floor_10", "10층 아인슈타인 격파");
+  if (state.floor >= 25) unlockAchievement("floor_25", "25층 중반부 돌파");
+  if (state.floor >= 40) unlockAchievement("floor_40", "40층 진흥왕 격파");
+}
+
+function recordEnemyDefeated(attacker, defender) {
+  const cleanDefName = defender.name.replace(/^\[BOSS\]\s*/, "");
+  const defBase = CHARACTERS.find(function (c) { return c.name === cleanDefName; }) || defender;
+
+  if (attacker.job === "반역가") {
+    state.stats.rebelWins += 1;
+    if (defBase.job === "리더") state.stats.rebelKillLeader += 1;
+  }
+  if (attacker.job === "리더" && defBase.job === "반역가") state.stats.leaderKillRebel += 1;
+  if (attacker.job === "무인" && defBase.job === "철학자") state.stats.warriorKillPhil += 1;
+  if (attacker.job === "철학자" && defBase.job === "무인") state.stats.philKillWarrior += 1;
+  if (attacker.job === "공학자" && defBase.job === "과학자") state.stats.engKillSci += 1;
+  if (attacker.job === "과학자") state.stats.sciWins += 1;
+  checkAchievements();
+}
+
+function showFloorQuote(text) {
+  const banner = document.getElementById("quoteBanner");
+  banner.textContent = text;
+  banner.classList.add("show");
+  if (state.quoteTimer) clearTimeout(state.quoteTimer);
+  state.quoteTimer = setTimeout(function () {
+    banner.classList.remove("show");
+  }, 2000);
+}
+
+function updateArenaEraBg(floor) {
+  const arena = document.getElementById("arenaBox");
+  arena.classList.remove("bg-era-0", "bg-era-1", "bg-era-2", "bg-era-3", "bg-era-4");
+  const stage = Math.min(4, Math.floor((floor - 1) / 5));
+  arena.classList.add("bg-era-" + stage);
+}
+
+function triggerAttackMotion(canvasId, directionClass) {
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  cv.classList.remove("attack-right", "attack-left");
+  void cv.offsetWidth;
+  cv.classList.add(directionClass);
+  setTimeout(function () { cv.classList.remove(directionClass); }, 270);
+}
+
+function getEnemyLvForFirstChar() {
+  const firstLv = (state.roster[0] && state.roster[0].lv) ? state.roster[0].lv : 1;
+  const delta = Math.floor(Math.random() * 3) - 1;
+  return Math.max(1, firstLv + delta + Math.floor(state.floor / 14));
+}
+
+function pickWeightedCharacterByFloor(floor) {
+  const starters = new Set([0, 1, 2, KIM_BUSIK_ID]);
+  const bossNames = new Set(Object.values(FLOOR_BOSS_CONFIG).map(function (b) { return b.name; }));
+  const pool = CHARACTERS.filter(function (c) { return !starters.has(c.id) && !bossNames.has(c.name); });
+  const sorted = pool.slice().sort(function (a, b) { return a.bst - b.bst; });
+  const progress = Math.min(1, (floor - 1) / 49);
+
+  const weighted = sorted.map(function (c, idx) {
+    const rankRatio = idx / Math.max(1, sorted.length - 1);
+    const weight = 0.25 + Math.pow(rankRatio, 2.0 - progress * 1.3) * (1 + progress * 6.5);
+    return { c: c, weight: weight };
+  });
+
+  const total = weighted.reduce(function (sum, item) { return sum + item.weight; }, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < weighted.length; i++) {
+    r -= weighted[i].weight;
+    if (r <= 0) return weighted[i].c;
+  }
+  return sorted[sorted.length - 1];
+}
+
+function rollEnemyRelicsByFloor(floor) {
+  const progress = Math.min(1, (floor - 1) / 49);
+  const maxCount = Math.min(5, 1 + Math.floor(floor / 10));
+  const baseChance = 0.14 + progress * 0.72;
+  const picked = [];
+  const usedIds = new Set();
+
+  for (let i = 0; i < maxCount; i++) {
+    const slotChance = baseChance * Math.pow(0.75, i);
+    if (Math.random() < slotChance) {
+      const candidates = RELIC_POOL.filter(function (r) { return !usedIds.has(r.id); });
+      if (candidates.length === 0) break;
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      usedIds.add(chosen.id);
+      picked.push(chosen);
+    }
+  }
+  return picked;
+}
+
+function spawnEnemy(floor) {
+  const bossCfg = FLOOR_BOSS_CONFIG[floor];
+  const isBoss = Boolean(bossCfg);
+  const lv = getEnemyLvForFirstChar();
+
+  if (isBoss) {
+    const bossBase = CHARACTERS.find(function (c) { return c.name === bossCfg.name; }) || CHARACTERS[0];
+    const hpMult = bossCfg.hpMult || 1;
+    const inst = makeInstance(bossBase, lv + 1, [], hpMult, true, floor);
+    inst.name = "[BOSS] " + bossBase.name;
+    inst.isBoss = true;
+    inst.hpMult = hpMult;
+    inst.relics = [];
+    return inst;
+  }
+
+  const pick = pickWeightedCharacterByFloor(floor);
+  const enemyRelics = rollEnemyRelicsByFloor(floor);
+  const inst = makeInstance(pick, lv, enemyRelics, 1, true, floor);
+  inst.isBoss = false;
+  inst.relics = enemyRelics;
+  return inst;
+}
+
+function getActivePlayer() {
+  return state.roster[state.activeIndex];
+}
+
+function formatStatusBadge(unit) {
+  if (!unit.status || unit.status.turns <= 0) return "";
+  const m = STATUS_META[unit.status.type];
+  return m ? " · " + m.icon + m.label + "(" + unit.status.turns + "턴)" : "";
+}
+
+function renderUI() {
+  document.getElementById("floorBadge").textContent = "FLOOR " + state.floor + " / 50";
+  document.getElementById("streakBadge").textContent = "연승 " + state.streak + " (+" + Math.min(25, state.streak * 3) + "%)";
+  updateArenaEraBg(state.floor);
+
+  const p = getActivePlayer();
+  const e = state.enemy;
+  if (!p || !e) return;
+
+  const enemyRelicCount = (e.relics && e.relics.length) ? e.relics.length : 0;
+  document.getElementById("statusSub").textContent =
+    state.gameOver
+      ? "도전 종료!"
+      : e.isBoss
+      ? state.floor + "층 보스전! 보스 체력 " + e.hpMult + "배"
+      : state.floor + "층 진행 중 · 도구 " + enemyRelicCount + "개";
+
+  drawHDPortrait(document.getElementById("playerCanvas"), p);
+  document.getElementById("playerName").textContent = p.name;
+  document.getElementById("playerLv").textContent = "Lv." + p.lv;
+  const pTags = [
+    p.guardBuff ? "방어강화" : "",
+    p.counterReady ? "반격대기" : "",
+    formatStatusBadge(p).replace(/^ · /, "")
+  ].filter(Boolean).join("·");
+  document.getElementById("playerMeta").textContent =
+    p.era + " · " + p.job + " · ATK " + p.atk + " DEF " + p.def + " SPD " + p.spd + (pTags ? " · " + pTags : "");
+  document.getElementById("playerMeritLine").innerHTML = buildMeritHtml(p);
+  document.getElementById("playerBstGrid").innerHTML = buildBstGridHtml(p);
+  const pPct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
+  const pBar = document.getElementById("playerHpBar");
+  pBar.style.width = pPct + "%";
+  pBar.style.background = pPct > 45 ? "#4ade80" : pPct > 20 ? "#facc15" : "#f87171";
+  document.getElementById("playerHpText").textContent = "HP " + p.hp + " / " + p.maxHp;
+
+  drawHDPortrait(document.getElementById("enemyCanvas"), e);
+  document.getElementById("enemyName").textContent = e.name;
+  document.getElementById("enemyLv").textContent = "Lv." + e.lv;
+  const eRelicTag = (!e.isBoss && enemyRelicCount) ? " · 도구 " + enemyRelicCount + "개" : e.isBoss ? " · HP " + e.hpMult + "배" : "";
+  const eBreakTag = e.armorBroken ? " · 방어붕괴" : "";
+  const eStatusTag = formatStatusBadge(e);
+  document.getElementById("enemyMeta").textContent =
+    e.era + " · " + e.job + " · ATK " + e.atk + " DEF " + e.def + " SPD " + e.spd + eBreakTag + eStatusTag + eRelicTag;
+  document.getElementById("enemyMeritLine").innerHTML = buildMeritHtml(e);
+  document.getElementById("enemyBstGrid").innerHTML = buildBstGridHtml(e);
+  const ePct = Math.max(0, Math.round((e.hp / e.maxHp) * 100));
+  const eBar = document.getElementById("enemyHpBar");
+  eBar.style.width = ePct + "%";
+  eBar.style.background = ePct > 45 ? "#4ade80" : ePct > 20 ? "#facc15" : "#f87171";
+  document.getElementById("enemyHpText").textContent = "HP " + e.hp + " / " + e.maxHp;
+
+  const skillBox = document.getElementById("skillButtons");
+  skillBox.innerHTML = "";
+  p.skills.forEach(function (sk, idx) {
+    const btn = document.createElement("button");
+    const stIcon = (sk.type === "unique" && STATUS_META[p.statusType]) ? "·" + STATUS_META[p.statusType].icon + p.statusType : "";
+    const tag = sk.type === "era" ? "시대" : sk.type === "job" ? "직업" : "고유·" + sk.style + stIcon;
+    const mul = getSkillMultiplier(p, e, sk);
+    const effBadge = mul >= 2 ? '<div class="super-eff">효과가 굉장함!</div>' : "";
+    btn.innerHTML = '<div style="font-size:10px;color:#93c5fd;">[' + tag + "]</div><div>" + sk.name + "</div>" + effBadge;
+    btn.disabled = state.busy || state.gameOver || p.hp <= 0;
+    btn.onclick = function () { onUseSkill(idx); };
+    skillBox.appendChild(btn);
+  });
+
+  document.getElementById("scoutBtn").disabled = state.busy || state.gameOver || e.isBoss;
+  document.getElementById("swapBtn").disabled = state.busy || state.gameOver || state.roster.length <= 1;
+  document.getElementById("restartBtn").classList.toggle("hidden", !state.gameOver);
+
+  document.getElementById("rosterCount").textContent = state.roster.length;
+  document.getElementById("achBadge").textContent = "업적 " + state.achievements.size + " / " + ACHIEVEMENT_DEFS.length;
+
+  const chips = document.getElementById("rosterChips");
+  chips.innerHTML = "";
+  state.roster.forEach(function (member, idx) {
+    const ch = document.createElement("div");
+    ch.className = "chip" + (idx === state.activeIndex ? " active" : "") + (member.hp <= 0 ? " fainted" : "");
+    const pct = Math.max(0, Math.min(100, Math.round((member.hp / member.maxHp) * 100)));
+    const barColor = pct > 45 ? "#4ade80" : pct > 20 ? "#facc15" : "#f87171";
+    const sTag = (member.status && member.status.turns > 0 && STATUS_META[member.status.type]) ? " " + STATUS_META[member.status.type].icon : "";
+    ch.innerHTML =
+      "<div>" + member.name + " Lv." + member.lv + sTag + "</div>" +
+      '<div style="font-size:10px;opacity:0.85;">' + member.skills[2].style + " · HP " + member.hp + "/" + member.maxHp + "</div>" +
+      '<div class="mini-hp"><div class="mini-hp-fill" style="width:' + pct + "%;background:" + barColor + ';"></div></div>';
+    chips.appendChild(ch);
+  });
+
+  document.getElementById("relicCount").textContent = state.relics.length;
+  const b = getRelicTotals(state.relics);
+  const bonusParts = [];
+  if (b.atkPct > 0) bonusParts.push("공+" + Math.round(b.atkPct * 100) + "%");
+  if (b.defPct > 0) bonusParts.push("방+" + Math.round(b.defPct * 100) + "%");
+  if (b.hpPct > 0) bonusParts.push("체+" + Math.round(b.hpPct * 100) + "%");
+  if (b.spdPct > 0) bonusParts.push("속+" + Math.round(b.spdPct * 100) + "%");
+  document.getElementById("relicBonusBadge").textContent = bonusParts.length ? bonusParts.join(" ") : "버프 없음";
+
+  const relicChips = document.getElementById("relicChips");
+  relicChips.innerHTML = "";
+  if (state.relics.length === 0) {
+    relicChips.innerHTML = '<div class="fmeta">2층마다 보물상자에서 복합 효과 유물을 모을 수 있어요.</div>';
+  } else {
+    state.relics.forEach(function (r) {
+      const el = document.createElement("div");
+      el.className = "chip";
+      el.textContent = r.name + " (" + r.desc + ")";
+      relicChips.appendChild(el);
+    });
+  }
+}
+
+function processStartTurnStatus(unit, label) {
+  if (!unit.status || unit.status.turns <= 0) {
+    return { canAct: true, confusedSelf: false };
+  }
+
+  const stType = unit.status.type;
+  let canAct = true;
+  let confusedSelf = false;
+
+  if (stType === "독" || stType === "화상") {
+    const dot = Math.max(4, Math.round(unit.maxHp * 0.08));
+    unit.hp = Math.max(0, unit.hp - dot);
+    addLog(STATUS_META[stType].icon + " " + label + "이(가) " + stType + " 피해로 " + dot + " 입었습니다!");
+  } else if (stType === "잠") {
+    canAct = false;
+    addLog("💤 " + label + "이(가) 잠들어 이번 턴에 움직일 수 없습니다!");
+  } else if (stType === "혼란") {
+    if (Math.random() < 0.45) {
+      confusedSelf = true;
+      const selfDmg = Math.max(4, Math.round(unit.atk * 0.65));
+      unit.hp = Math.max(0, unit.hp - selfDmg);
+      addLog("💫 " + label + "이(가) 혼란에 빠져 스스로 " + selfDmg + " 피해를 입었습니다!");
+    }
+  }
+
+  unit.status.turns -= 1;
+  if (unit.status.turns <= 0) unit.status = null;
+  return { canAct: canAct, confusedSelf: confusedSelf };
+}
+
+function calcDamage(attacker, defender, skill, attackerRelics, isPlayer) {
+  if (!attackerRelics) attackerRelics = [];
+  const eraMul = skill.type === "era" ? getEraMultiplier(attacker.era, defender.era) : 1.0;
+  const jobMul = skill.type === "job" ? getJobMultiplier(attacker.job, defender.job) : 1.0;
+  let totalMul = eraMul * jobMul;
+
+  const bonus = getRelicTotals(attackerRelics);
+  if (totalMul >= 2 && skill.type === "unique" && skill.style === "집중조준") {
+    totalMul *= 1.25;
+  }
+
+  let desperateMul = 1.0;
+  if (skill.type === "unique" && skill.style === "배수역전" && attacker.maxHp > 0) {
+    const lostRatio = Math.max(0, 1 - attacker.hp / attacker.maxHp);
+    desperateMul = 1 + lostRatio * 0.85;
+  }
+
+  const streakMult = isPlayer ? 1 + Math.min(0.25, state.streak * 0.03) : 1.0;
+  const basePierce = (skill.type === "unique" && skill.style === "방어관통") ? 0.85 : 0.45;
+  const effDefFactor = Math.max(0.05, basePierce - Math.min(0.40, bonus.pierceBonus));
+  const brokenDefMul = defender.armorBroken ? 0.65 : 1.0;
+  const guardMul = defender.guardBuff ? 0.62 : 1.0;
+  const raw = (attacker.atk * 1.45 - defender.def * brokenDefMul * effDefFactor) * skill.power * totalMul * desperateMul * guardMul * streakMult;
+  const dmg = Math.max(6, Math.round(raw));
+  return { dmg: dmg, eraMul: eraMul, jobMul: jobMul, totalMul: totalMul };
+}
+
+function applyLevelUpToAllRoster(levels) {
+  state.roster.forEach(function (member) {
+    const oldMaxHp = member.maxHp;
+    member.lv += levels;
+    const st = calcStats(member, member.lv, state.relics, 1, false, state.floor);
+    const hpGain = Math.max(0, st.maxHp - oldMaxHp);
+    member.maxHp = st.maxHp;
+    member.atk = st.atk;
+    member.def = st.def;
+    member.spd = st.spd;
+    if (member.hp > 0) member.hp = Math.min(member.maxHp, member.hp + hpGain);
+  });
+}
+
+function gainExpAndLevelUp(charObj, amount) {
+  charObj.exp += amount;
+  let gained = 0;
+  while (charObj.exp >= 32) {
+    charObj.exp -= 32;
+    gained += 1;
+  }
+  if (gained > 0) {
+    applyLevelUpToAllRoster(gained);
+    addLog("★ 내 모든 캐릭터 Lv+" + gained + " 상승! (현재 " + charObj.name + " Lv." + charObj.lv + ")");
+  }
+}
+
+function openEndingModal() {
+  unlockAchievement("floor_50", "50층 소크라테스 격파 및 타워 정복");
+  state.busy = true;
+  state.gameOver = true;
+  renderUI();
+  document.getElementById("endingSummary").textContent =
+    "동료 " + state.roster.length + "명 · 유물 " + state.relics.length + "개 · 업적 " + state.achievements.size + "/" + ACHIEVEMENT_DEFS.length;
+  document.getElementById("endingModal").classList.remove("hidden");
+}
+
+function triggerLoseSequence() {
+  state.busy = true;
+  state.gameOver = true;
+  state.streak = 0;
+  renderUI();
+  addLog("모든 동료가 쓰러졌습니다! 탑에서 떨어집니다...");
+
+  const arena = document.getElementById("arenaBox");
+  const overlay = document.getElementById("loseOverlay");
+  arena.classList.add("fall-anim");
+
+  setTimeout(function () { overlay.classList.add("show"); }, 550);
+
+  setTimeout(function () {
+    arena.classList.remove("fall-anim");
+    overlay.classList.remove("show");
+    goToModeSelectScreen();
+  }, 2000);
+}
+
+function enterNextFloor(nextFloor) {
+  state.floor = nextFloor;
+  applyLevelUpToAllRoster(2);
+  const b = getRelicTotals(state.relics);
+  state.roster.forEach(function (m) {
+    m.guardBuff = false;
+    m.counterReady = false;
+    m.status = null;
+    if (m.hp > 0 && b.healTurnPct > 0) {
+      m.hp = Math.min(m.maxHp, m.hp + Math.max(1, Math.round(m.maxHp * b.healTurnPct)));
+    }
+  });
+  state.enemy = spawnEnemy(state.floor);
+
+  const bossCfg = FLOOR_BOSS_CONFIG[state.floor];
+  if (bossCfg) {
+    const entOverlay = document.getElementById("bossEntranceOverlay");
+    document.getElementById("bossEntIcon").textContent = bossCfg.icon;
+    document.getElementById("bossEntName").textContent = "[BOSS] " + bossCfg.name;
+    document.getElementById("bossEntQuote").textContent = "“" + bossCfg.quote + "”";
+    entOverlay.classList.add("show");
+    setTimeout(function () { entOverlay.classList.remove("show"); }, 2200);
+    showFloorQuote(bossCfg.quote);
+  }
+
+  const eRelicLen = (state.enemy.relics && state.enemy.relics.length) ? state.enemy.relics.length : 0;
+  const relicInfo = (!state.enemy.isBoss && eRelicLen)
+    ? " (도구 " + eRelicLen + "개 보유)"
+    : state.enemy.isBoss
+    ? " (보스 HP " + state.enemy.hpMult + "배)"
+    : "";
+  addLog("--- " + state.floor + "층 진입! 내 모든 동료 Lv+2! " + state.enemy.name + "(Lv." + state.enemy.lv + ")" + relicInfo + " 등장 ---");
+  checkAchievements();
+  state.busy = false;
+  renderUI();
+}
+
+function openTreasureChest(nextFloor) {
+  state.pendingChestFloor = nextFloor;
+  document.getElementById("chestFloorText").textContent = String(nextFloor);
+  document.getElementById("chestRelicCount").textContent = String(state.relics.length);
+
+  const randomRelic = RELIC_POOL[Math.floor(Math.random() * RELIC_POOL.length)];
+  const choices = [
+    { kind: "donguibogam", title: "동의보감", desc: "아군 체력 100% 회복" },
+    { kind: "bible", title: "성경", desc: "쓰러진 동료 1명 완쾌 부활" },
+    { kind: "relic", title: randomRelic.name, desc: randomRelic.desc, relic: randomRelic }
+  ];
+
+  const box = document.getElementById("chestChoices");
+  box.innerHTML = "";
+  choices.forEach(function (opt, i) {
+    const btn = document.createElement("button");
+    btn.className = "chest-btn";
+    btn.innerHTML =
+      '<div style="font-size:18px;">🎁</div>' +
+      '<div style="color:var(--warn);font-size:12px;">상자 ' + (i + 1) + "</div>" +
+      '<div style="font-size:12px;font-weight:800;">' + opt.title + "</div>" +
+      '<div style="font-size:10px;color:#cbd5e1;line-height:1.35;">' + opt.desc + "</div>";
+    btn.onclick = function () { onChooseChest(opt); };
+    box.appendChild(btn);
+  });
+
+  document.getElementById("chestModal").classList.remove("hidden");
+}
+
+function onChooseChest(opt) {
+  document.getElementById("chestModal").classList.add("hidden");
+  const targetFloor = state.pendingChestFloor;
+  state.pendingChestFloor = null;
+
+  if (opt.kind === "donguibogam") {
+    state.roster.forEach(function (m) { if (m.hp > 0) m.hp = m.maxHp; });
+    addLog("📖 [동의보감] 선택! 살아있는 아군 체력이 모두 회복되었습니다!");
+    enterNextFloor(targetFloor);
+    return;
+  }
+
+  if (opt.kind === "bible") {
+    const deadIndices = state.roster.map(function (m, idx) { return (m.hp <= 0 ? idx : -1); }).filter(function (idx) { return idx !== -1; });
+    if (deadIndices.length === 0) {
+      addLog("✝️ [성경] 선택! (쓰러진 동료가 없어 아군 체력이 100% 회복되었습니다)");
+      state.roster.forEach(function (m) { m.hp = m.maxHp; });
+      enterNextFloor(targetFloor);
+      return;
+    }
+
+    const list = document.getElementById("reviveChoices");
+    list.innerHTML = "";
+    deadIndices.forEach(function (idx) {
+      const m = state.roster[idx];
+      const b = document.createElement("button");
+      b.textContent = m.name + " (Lv." + m.lv + ", " + m.era + "·" + m.job + ") 부활시키기";
+      b.onclick = function () {
+        m.hp = m.maxHp;
+        m.status = null;
+        document.getElementById("reviveModal").classList.add("hidden");
+        addLog("✝️ [성경]으로 " + m.name + "이(가) 체력 100% 상태로 부활했습니다!");
+        enterNextFloor(targetFloor);
+      };
+      list.appendChild(b);
+    });
+    document.getElementById("reviveModal").classList.remove("hidden");
+    return;
+  }
+
+  if (opt.kind === "relic") {
+    if (state.relics.length < 20) {
+      state.relics.push(opt.relic);
+      state.roster.forEach(function (m) { refreshPlayerStatsKeepRatio(m, state.relics); });
+      addLog("🏺 유물 [" + opt.relic.name + "] 획득! (" + opt.relic.desc + ") [" + state.relics.length + "/20]");
+    } else {
+      addLog("🏺 유물칸(20개)이 가득 차서 [" + opt.relic.name + "] 대신 전원이 소폭 회복했습니다.");
+      state.roster.forEach(function (m) {
+        if (m.hp > 0) m.hp = Math.min(m.maxHp, m.hp + Math.round(m.maxHp * 0.25));
+      });
+    }
+    checkAchievements();
+    enterNextFloor(targetFloor);
+  }
+}
+
+function advanceOrEnd() {
+  state.streak += 1;
+  checkAchievements();
+  if (state.floor >= 50) {
+    openEndingModal();
+    return;
+  }
+  const nextFloor = state.floor + 1;
+  if (nextFloor % 2 === 0) {
+    openTreasureChest(nextFloor);
+    return;
+  }
+  enterNextFloor(nextFloor);
+}
+
+function handleEnemyDefeated(p, e) {
+  addLog(e.name + " 쓰러짐!");
+  recordEnemyDefeated(p, e);
+  gainExpAndLevelUp(p, 20 + state.floor);
+  advanceOrEnd();
+}
+
+function applyMeritAfterAttack(attacker, defender, sk, totalDealt, isPlayer) {
+  const relics = isPlayer ? state.relics : (attacker.relics || []);
+  const bonus = getRelicTotals(relics);
+
+  if (sk.type === "unique") {
+    if (sk.style === "2연타") {
+      state.stats.multiHits += 1;
+    } else if (sk.style === "흡혈") {
+      const heal = Math.max(4, Math.round(totalDealt * (0.28 + bonus.drainBonus)));
+      attacker.hp = Math.min(attacker.maxHp, attacker.hp + heal);
+      state.stats.drainUses += 1;
+      addLog("🩸 " + attacker.name + "이(가) 흡혈로 체력을 " + heal + " 회복했습니다!");
+    } else if (sk.style === "방어관통") {
+      state.stats.pierceHits += 1;
+    } else if (sk.style === "철벽수호") {
+      attacker.guardBuff = true;
+      state.stats.guardUses += 1;
+      addLog("🛡️ " + attacker.name + "이(가) 철벽수호 태세를 갖추었습니다!");
+    } else if (sk.style === "필살일격") {
+      state.stats.burstHits += 1;
+    } else if (sk.style === "반동폭격") {
+      const recoil = Math.max(4, Math.round(attacker.maxHp * 0.12));
+      attacker.hp = Math.max(1, attacker.hp - recoil);
+      state.stats.recoilHits += 1;
+      addLog("💥 " + attacker.name + "이(가) 반동으로 " + recoil + " 피해를 입었습니다!");
+    } else if (sk.style === "신속연격" && defender.hp > 0) {
+      const extraDmg = Math.max(5, Math.round(attacker.atk * 0.45));
+      defender.hp = Math.max(0, defender.hp - extraDmg);
+      state.stats.hasteHits += 1;
+      addLog("⚡ " + attacker.name + "의 신속연격 추가타! " + extraDmg + " 피해!");
+    } else if (sk.style === "방어파괴") {
+      defender.armorBroken = true;
+      addLog("🔨 " + defender.name + "의 방어력이 약화되었습니다!");
+    } else if (sk.style === "반격태세") {
+      attacker.guardBuff = true;
+      attacker.counterReady = true;
+      addLog("⚔️ " + attacker.name + "이(가) 방어와 반격을 준비했습니다!");
+    } else if (sk.style === "연쇄폭발" && defender.hp > 0) {
+      const chainDmg = Math.max(5, Math.round(totalDealt * 0.25));
+      defender.hp = Math.max(0, defender.hp - chainDmg);
+      addLog("✨ 연쇄폭발이 일어나 " + defender.name + "에게 " + chainDmg + " 추가 피해!");
+    }
+
+    if (defender.hp > 0 && attacker.statusType && Math.random() < 0.45) {
+      defender.status = { type: attacker.statusType, turns: 2 };
+      const m = STATUS_META[attacker.statusType];
+      addLog(m.icon + " " + defender.name + "에게 [" + m.label + "] 상태이상이 걸렸습니다!");
+    }
+  } else if (bonus.drainBonus > 0 && totalDealt > 0) {
+    const relicHeal = Math.max(2, Math.round(totalDealt * bonus.drainBonus));
+    attacker.hp = Math.min(attacker.maxHp, attacker.hp + relicHeal);
+  }
+  checkAchievements();
+}
+
+function enemyTurn() {
+  const p = getActivePlayer();
+  const e = state.enemy;
+  if (!p || !e || e.hp <= 0 || state.gameOver) return;
+
+  const stCheck = processStartTurnStatus(e, e.name);
+  if (e.hp <= 0) {
+    handleEnemyDefeated(p, e);
+    return;
+  }
+  if (!stCheck.canAct || stCheck.confusedSelf) {
+    if (p.hp <= 0) {
+      const nextAlive = state.roster.findIndex(function (m) { return m.hp > 0; });
+      if (nextAlive !== -1) {
+        state.activeIndex = nextAlive;
+        addLog(p.name + " 쓰러짐! 다음 동료 " + state.roster[nextAlive].name + "(으)로 교체됩니다!");
+      } else {
+        triggerLoseSequence();
+      }
+    }
+    return;
+  }
+
+  const sk = e.skills[Math.floor(Math.random() * e.skills.length)];
+  const hits = (sk.type === "unique" && sk.style === "2연타") ? 2 : 1;
+  let totalDealt = 0;
+  let lastMul = 1;
+
+  for (let h = 0; h < hits; h++) {
+    const res = calcDamage(e, p, sk, e.relics || [], false);
+    lastMul = res.totalMul;
+    p.hp = Math.max(0, p.hp - res.dmg);
+    totalDealt += res.dmg;
+    if (p.hp <= 0) break;
+  }
+
+  const hadCounter = p.counterReady;
+  p.guardBuff = false;
+  p.counterReady = false;
+
+  triggerAttackMotion("enemyCanvas", "attack-left");
+  const targetBox = document.getElementById("playerBox");
+  if (targetBox) {
+    targetBox.classList.add("hit");
+    setTimeout(function () { targetBox.classList.remove("hit"); }, 220);
+  }
+
+  const effText = lastMul >= 2 ? "효과가 굉장함!" : lastMul <= 0.4 ? "효과가 미약함" : totalDealt + " 피해";
+  showCenterSkillCallout(e.name + ": " + sk.name, totalDealt + " 피해 · " + effText, "#f87171");
+  addLog(e.name + "의 [" + sk.name + "]! " + p.name + "에게 " + totalDealt + " 피해");
+
+  if (p.hp > 0) {
+    applyMeritAfterAttack(e, p, sk, totalDealt, false);
+    if (hadCounter && e.hp > 0) {
+      const counterDmg = Math.max(6, Math.round(p.atk * 0.7));
+      e.hp = Math.max(0, e.hp - counterDmg);
+      addLog("↩️ " + p.name + "의 반격! " + e.name + "에게 " + counterDmg + " 피해!");
+      if (e.hp <= 0) {
+        handleEnemyDefeated(p, e);
+        return;
+      }
+    }
+  }
+
+  if (p.hp <= 0) {
+    const nextAlive = state.roster.findIndex(function (m) { return m.hp > 0; });
+    if (nextAlive !== -1) {
+      state.activeIndex = nextAlive;
+      addLog(p.name + " 쓰러짐! 다음 동료 " + state.roster[nextAlive].name + "(으)로 교체됩니다!");
+    } else {
+      triggerLoseSequence();
+    }
+  }
+}
+
+function performPlayerSkill(p, e, sk) {
+  const hits = (sk.type === "unique" && sk.style === "2연타") ? 2 : 1;
+  let totalDealt = 0;
+  let lastMul = 1;
+
+  for (let h = 0; h < hits; h++) {
+    const res = calcDamage(p, e, sk, state.relics, true);
+    lastMul = res.totalMul;
+    e.hp = Math.max(0, e.hp - res.dmg);
+    totalDealt += res.dmg;
+    if (e.hp <= 0) break;
+  }
+
+  if (lastMul >= 2) state.stats.superEffHits += 1;
+  checkAchievements();
+
+  triggerAttackMotion("playerCanvas", "attack-right");
+  const targetBox = document.getElementById("enemyBox");
+  if (targetBox) {
+    targetBox.classList.add("hit");
+    setTimeout(function () { targetBox.classList.remove("hit"); }, 220);
+  }
+
+  const subMsg = lastMul >= 2 ? "🔥 효과가 굉장함! (" + totalDealt + " 피해)" : lastMul <= 0.4 ? "🛡️ 상성 불리 (" + totalDealt + " 피해)" : "⚔️ " + totalDealt + " 피해";
+  const accent = lastMul >= 2 ? "#facc15" : sk.type === "unique" ? "#f472b6" : "#38bdf8";
+  showCenterSkillCallout(sk.name, subMsg, accent);
+  addLog(p.name + "의 [" + sk.name + "]! " + e.name + "에게 " + totalDealt + " 피해");
+
+  applyMeritAfterAttack(p, e, sk, totalDealt, true);
+}
+
+function onUseSkill(skillIdx) {
+  if (state.busy || state.gameOver) return;
+  state.busy = true;
+  const p = getActivePlayer();
+  const e = state.enemy;
+  const sk = p.skills[skillIdx];
+
+  const stCheck = processStartTurnStatus(p, p.name);
+  if (p.hp <= 0) {
+    const nextAlive = state.roster.findIndex(function (m) { return m.hp > 0; });
+    if (nextAlive !== -1) {
+      state.activeIndex = nextAlive;
+      addLog(p.name + " 쓰러짐! 다음 동료 " + state.roster[nextAlive].name + "(으)로 교체됩니다!");
+      state.busy = false;
+      renderUI();
+      return;
+    } else {
+      triggerLoseSequence();
+      return;
+    }
+  }
+
+  if (!stCheck.canAct || stCheck.confusedSelf) {
+    enemyTurn();
+    if (!state.gameOver && getActivePlayer().hp > 0) state.busy = false;
+    renderUI();
+    return;
+  }
+
+  performPlayerSkill(p, e, sk);
+  if (e.hp <= 0) {
+    handleEnemyDefeated(p, e);
+    return;
+  }
+  enemyTurn();
+
+  if (getActivePlayer().hp > 0 && !state.gameOver) state.busy = false;
+  renderUI();
+}
+
+document.getElementById("chartBtn").onclick = function () {
+  document.getElementById("chartBox").classList.toggle("hidden");
+};
+
+document.getElementById("scoutBtn").onclick = function () {
+  if (state.busy || state.gameOver || state.enemy.isBoss) return;
+  state.busy = true;
+  const e = state.enemy;
+  const cleanName = e.name.replace(/^\[BOSS\]\s*/, "");
+  const base = CHARACTERS.find(function (c) { return c.name === cleanName; });
+
+  if (Math.random() < 0.25) {
+    state.stats.scoutSuccesses += 1;
+    showCenterSkillCallout("스카웃 성공!", cleanName + " 합류!", "#4ade80");
+    const already = state.roster.some(function (m) { return m.name === cleanName; });
+    if (!already && state.roster.length < 6 && base) {
+      state.roster.push(makeInstance(base, Math.max(1, e.lv - 1), state.relics, 1, false, state.floor));
+      addLog("스카웃(25%) 성공! " + cleanName + "이(가) 동료가 되었습니다!");
+      checkAchievements();
+      advanceOrEnd();
+      return;
+    } else {
+      addLog("스카웃(25%) 성공! 우리 팀이 경험치를 얻었습니다!");
+      gainExpAndLevelUp(getActivePlayer(), 25);
+      advanceOrEnd();
+      return;
+    }
+  } else {
+    showCenterSkillCallout("스카웃 실패!", cleanName + "이(가) 경계합니다", "#f87171");
+    addLog("스카웃 실패(25%)! " + cleanName + "이(가) 경계합니다.");
+    enemyTurn();
+    if (getActivePlayer().hp > 0 && !state.gameOver) state.busy = false;
+    renderUI();
+  }
+};
+
+document.getElementById("swapBtn").onclick = function () {
+  if (state.busy || state.gameOver || state.roster.length <= 1) return;
+  state.busy = true;
+  let next = (state.activeIndex + 1) % state.roster.length;
+  let tries = 0;
+  while (state.roster[next].hp <= 0 && tries < state.roster.length) {
+    next = (next + 1) % state.roster.length;
+    tries++;
+  }
+  state.activeIndex = next;
+  showCenterSkillCallout("동료 교체!", getActivePlayer().name + " 등장!", "#5eead4");
+  addLog("1턴을 소모해 " + getActivePlayer().name + "(으)로 교체했습니다!");
+  enemyTurn();
+  if (getActivePlayer().hp > 0 && !state.gameOver) state.busy = false;
+  renderUI();
+};
+
+function initDex() {
+  document.getElementById("dexTotalCount").textContent = String(CHARACTERS.length);
+  const list = document.getElementById("dexList");
+  list.innerHTML = "";
+  CHARACTERS.forEach(function (ch) {
+    const item = document.createElement("div");
+    item.className = "dex-item";
+    const cv = document.createElement("canvas");
+    cv.width = 120;
+    cv.height = 120;
+    cv.style.width = "44px";
+    cv.style.height = "44px";
+    cv.style.borderRadius = "6px";
+    cv.style.imageRendering = "pixelated";
+    drawHDPortrait(cv, ch);
+    const stIcon = (STATUS_META[ch.statusType] && STATUS_META[ch.statusType].icon) || "";
+    const txt = document.createElement("div");
+    txt.innerHTML = '<div style="font-weight:700;">' + ch.name + '</div><div style="color:#a9b6d8;font-size:10px;">' + ch.era + " · " + ch.job + " · " + ch.skills[2].style + "(" + stIcon + ch.statusType + ")</div>";
+    item.appendChild(cv);
+    item.appendChild(txt);
+    list.appendChild(item);
+  });
+}
+
+document.getElementById("dexToggleBtn").onclick = function () {
+  document.getElementById("dexPanel").classList.toggle("hidden");
+};
+document.getElementById("closeDexBtn").onclick = function () {
+  document.getElementById("dexPanel").classList.add("hidden");
+};
+
+function updateStarterDetail(st) {
+  const sIcon = (STATUS_META[st.statusType] && STATUS_META[st.statusType].icon) || "";
+  document.getElementById("starterBadge").textContent = st.era + " · " + st.job;
+  document.getElementById("starterDesc").innerHTML =
+    '<div style="font-weight:800;color:#fde047;margin-bottom:2px;">★ ' + st.name + " (고유 메리트: " + st.skills[2].style + " · " + sIcon + st.statusType + ")</div>" +
+    '<div style="font-size:11px;color:#cbd5e1;margin-bottom:4px;">' + st.meritDesc + " · 기술: " + st.skills.map(function (s) { return s.name; }).join(" / ") + "</div>" +
+    '<div class="bst-grid">' + buildBstGridHtml(st) + "</div>";
+}
+
+function initStarterScreen() {
+  const starterIds = [0, 1, 2];
+  const starters = starterIds.map(function (id) { return CHARACTERS[id]; });
+  if (!starterIds.includes(state.selectedStarterId)) state.selectedStarterId = 0;
+
+  const box = document.getElementById("starterChoices");
+  box.className = "grid-3";
+  box.innerHTML = "";
+  starters.forEach(function (st) {
+    const btn = document.createElement("button");
+    btn.className = "starter-btn" + (st.id === state.selectedStarterId ? " selected" : "");
+    btn.innerHTML =
+      '<canvas class="hd" width="120" height="120" style="width:56px;height:56px;display:block;margin:0 auto 2px;"></canvas>' +
+      '<div style="font-size:12px;font-weight:900;">' + st.name + "</div>" +
+      '<div class="starter-role">' + st.job + "·" + st.skills[2].style + "</div>";
+    drawHDPortrait(btn.querySelector("canvas"), st);
+    btn.onclick = function () {
+      state.selectedStarterId = st.id;
+      box.querySelectorAll(".starter-btn").forEach(function (b, i) {
+        b.classList.toggle("selected", starters[i].id === st.id);
+      });
+      updateStarterDetail(st);
+    };
+    box.appendChild(btn);
+  });
+  const cur = starters.find(function (s) { return s.id === state.selectedStarterId; }) || starters[0];
+  updateStarterDetail(cur);
+}
+
+/* ---------------- 퀴즈 ---------------- */
+function stopQuizTimer() {
+  if (state.quiz.intervalId) {
+    clearInterval(state.quiz.intervalId);
+    state.quiz.intervalId = null;
+  }
+}
+
+function showNoTimeFlash() {
+  const el = document.getElementById("noTimeFlash");
+  el.textContent = "저시간없어요?";
+  el.classList.add("show");
+  setTimeout(function () { el.classList.remove("show"); }, 1100);
+}
+
+function shuffleQuestionOptions(rawQ) {
+  const entries = rawQ.opts.map(function (text, idx) {
+    return {
+      text: text,
+      correct: idx === rawQ.ans
+    };
+  });
+  for (let i = entries.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = entries[i];
+    entries[i] = entries[j];
+    entries[j] = tmp;
+  }
+  const correctText = rawQ.opts[rawQ.ans];
+  return {
+    topic: rawQ.topic,
+    q: rawQ.q,
+    options: entries,
+    correctText: correctText
+  };
+}
+
+function pickNextQuizQuestion() {
+  let pool = QUIZ_BANK.filter(function (q) { return !state.quiz.usedQuestions.has(q.q); });
+  if (pool.length === 0) {
+    state.quiz.usedQuestions.clear();
+    pool = QUIZ_BANK.slice();
+  }
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  state.quiz.usedQuestions.add(chosen.q);
+  return shuffleQuestionOptions(chosen);
+}
+
+function renderQuizHud() {
+  const hStr = "❤️".repeat(Math.max(0, state.quiz.hearts)) + "🖤".repeat(Math.max(0, 3 - state.quiz.hearts));
+  document.getElementById("quizHeartsBadge").textContent = hStr;
+  document.getElementById("quizScoreBadge").textContent = "맞춘 문제: " + state.quiz.score + "개";
+  document.getElementById("quizTimerBadge").textContent = "남은 시간: " + state.quiz.timeLeft.toFixed(1) + "초";
+  document.getElementById("floorBadge").textContent = "QUIZ " + state.quiz.score + " / " + QUIZ_BANK.length;
+  document.getElementById("statusSub").textContent = "비상 4초 퀴즈 진행 중 · 하트 " + state.quiz.hearts + "/3";
+  if (state.quiz.currentQ) {
+    document.getElementById("quizTopicBadge").textContent = state.quiz.currentQ.topic;
+  }
+}
+
+function finishSideQuizLose() {
+  stopQuizTimer();
+  state.quiz.active = false;
+  document.getElementById("quizModalHeading").textContent = "자뒤로나갑시다";
+  document.getElementById("quizOverSummary").textContent =
+    "총 맞춘 문제: " + state.quiz.score + "개 · 자뒤로나갑시다";
+  document.getElementById("quizOverModal").classList.remove("hidden");
+}
+
+function handleQuizTimeoutOrWrong(isNoAnswerTimeout) {
+  stopQuizTimer();
+  state.quiz.hearts -= 1;
+  renderQuizHud();
+  const ansLabel = (state.quiz.currentQ && state.quiz.currentQ.correctText) ? " (정답: " + state.quiz.currentQ.correctText + ")" : "";
+
+  if (isNoAnswerTimeout) {
+    showNoTimeFlash();
+    document.getElementById("quizStatusText").textContent = "저시간없어요? · 하트 -1" + ansLabel;
+  } else {
+    document.getElementById("quizStatusText").textContent = "오답입니다! 하트 -1" + ansLabel;
+  }
+
+  if (state.quiz.hearts <= 0) {
+    setTimeout(finishSideQuizLose, 800);
+    return;
+  }
+
+  setTimeout(function () {
+    if (!state.quiz.active) return;
+    loadNextQuizRound();
+  }, 1150);
+}
+
+function loadNextQuizRound() {
+  stopQuizTimer();
+  const qObj = pickNextQuizQuestion();
+  state.quiz.currentQ = qObj;
+  state.quiz.timeLeft = 4.0;
+  state.quiz.deadline = Date.now() + 4000;
+  renderQuizHud();
+
+  document.getElementById("quizQuestionText").textContent = "Q. " + qObj.q;
+  const optBox = document.getElementById("quizOptionsBox");
+  optBox.innerHTML = "";
+
+  const labels = ["1번", "2번", "3번", "4번"];
+  qObj.options.forEach(function (optItem, idx) {
+    const btn = document.createElement("button");
+    btn.className = "quiz-opt-btn";
+    btn.innerHTML = '<span style="color:#1d4ed8;font-weight:900;">[' + labels[idx] + "]</span> " + optItem.text;
+    btn.onclick = function () {
+      if (!state.quiz.active) return;
+      stopQuizTimer();
+      optBox.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+
+      if (optItem.correct) {
+        state.quiz.score += 1;
+        renderQuizHud();
+        document.getElementById("quizStatusText").textContent = "정답! (" + labels[idx] + " 선택 · " + state.quiz.score + "문제 달성)";
+        setTimeout(function () {
+          if (state.quiz.active) loadNextQuizRound();
+        }, 700);
+      } else {
+        handleQuizTimeoutOrWrong(false);
+      }
+    };
+    optBox.appendChild(btn);
+  });
+
+  state.quiz.intervalId = setInterval(function () {
+    const remMs = Math.max(0, state.quiz.deadline - Date.now());
+    state.quiz.timeLeft = Number((remMs / 1000).toFixed(1));
+    renderQuizHud();
+    if (remMs <= 0) {
+      handleQuizTimeoutOrWrong(true);
+    }
+  }, 80);
+}
+
+function beginSideQuizGame() {
+  document.getElementById("kimBusikModal").classList.add("hidden");
+  hideAllMainScreens();
+  document.getElementById("quizScreen").classList.remove("hidden");
+
+  state.quiz.active = true;
+  state.quiz.score = 0;
+  state.quiz.hearts = 3;
+  state.quiz.usedQuestions = new Set();
+  document.getElementById("quizStatusText").textContent = "4초 안에 1~4번 중 정답을 고르세요!";
+  loadNextQuizRound();
+}
+
+document.getElementById("touchToStartBtn").onclick = goToModeSelectScreen;
+document.getElementById("backToTitleBtn").onclick = goToTitleScreen;
+document.getElementById("backFromStarterBtn").onclick = goToModeSelectScreen;
+document.getElementById("quizQuitToMenuBtn").onclick = goToModeSelectScreen;
+
+document.getElementById("selectTowerBtn").onclick = function () {
+  hideAllMainScreens();
+  document.getElementById("startScreen").classList.remove("hidden");
+  document.getElementById("statusSub").textContent = "종족값과 고유 메리트를 보고 영웅을 고르세요";
+  initStarterScreen();
+};
+
+document.getElementById("selectQuizBtn").onclick = function () {
+  document.getElementById("kimBusikModal").classList.remove("hidden");
+};
+document.getElementById("cancelSideQuizBtn").onclick = function () {
+  document.getElementById("kimBusikModal").classList.add("hidden");
+};
+document.getElementById("startSideQuizBtn").onclick = beginSideQuizGame;
+
+document.getElementById("quizBackToStartBtn").onclick = function () {
+  document.getElementById("quizOverModal").classList.add("hidden");
+  goToTitleScreen();
+};
+
+function resetRunStats() {
+  state.streak = 0;
+  state.achievements = new Set();
+  state.stats = {
+    rebelKillLeader: 0, rebelWins: 0, leaderKillRebel: 0,
+    warriorKillPhil: 0, philKillWarrior: 0, engKillSci: 0, sciWins: 0,
+    superEffHits: 0, multiHits: 0, drainUses: 0, pierceHits: 0,
+    guardUses: 0, burstHits: 0, recoilHits: 0, hasteHits: 0, scoutSuccesses: 0
+  };
+}
+
+function startNewRun() {
+  const chosen = CHARACTERS.find(function (c) { return c.id === state.selectedStarterId; }) || CHARACTERS[0];
+  resetRunStats();
+  state.floor = 1;
+  state.relics = [];
+  state.roster = [makeInstance(chosen, 1, state.relics, 1, false, 1)];
+  state.activeIndex = 0;
+  state.enemy = spawnEnemy(1);
+  state.busy = false;
+  state.gameOver = false;
+  document.getElementById("battleLog").innerHTML = "";
+  document.getElementById("chartBox").classList.add("hidden");
+
+  hideAllMainScreens();
+  document.getElementById("gameScreen").classList.remove("hidden");
+  addLog("게임 시작! " + chosen.name + "(" + chosen.skills[2].style + " · " + chosen.meritDesc + ")과(와) 함께 1층에 도전합니다.");
+  renderUI();
+}
+
+document.getElementById("startBtn").onclick = function () {
+  document.getElementById("rulesModal").classList.remove("hidden");
+};
+document.getElementById("confirmRulesBtn").onclick = function () {
+  document.getElementById("rulesModal").classList.add("hidden");
+  startNewRun();
+};
+document.getElementById("restartBtn").onclick = goToModeSelectScreen;
+document.getElementById("endingHomeBtn").onclick = function () {
+  document.getElementById("endingModal").classList.add("hidden");
+  goToTitleScreen();
+};
+
+initOrbitingCharacters();
+initStarterScreen();
+initDex();
+goToTitleScreen();
+</script>
+</body>
+</html>
